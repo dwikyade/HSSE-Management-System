@@ -3,41 +3,38 @@
 @section('page_title', 'Job Safety Analysis (JSA)')
 
 @section('content')
-<div class="card">
-    <div class="card-header bg-white d-flex justify-content-between align-items-center">
-        <form method="GET" class="d-flex gap-2">
-            <input type="text" name="q" value="{{ request('q') }}" class="form-control form-control-sm" placeholder="Cari nomor / judul...">
-            <select name="status" class="form-select form-select-sm">
+<div class="hsse-card">
+    <div class="hsse-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <form method="GET" class="d-flex flex-wrap gap-2">
+            <input type="text" name="q" value="{{ request('q') }}" class="form-control w-auto" placeholder="Cari nomor / judul..." aria-label="Cari JSA">
+            <select name="status" class="form-select w-auto" aria-label="Filter status JSA">
                 <option value="">Semua Status</option>
-                @foreach(['Draft','Diajukan','Perlu Revisi','Disetujui','Ditolak'] as $st)
-                    <option value="{{ $st }}" @selected(request('status') == $st)>{{ $st }}</option>
-                @endforeach
+                @foreach(['Draft','Diajukan','Perlu Revisi','Disetujui','Ditolak'] as $st)<option value="{{ $st }}" @selected(request('status') == $st)>{{ $st }}</option>@endforeach
             </select>
-            <button class="btn btn-sm btn-outline-secondary">Filter</button>
+            <button type="submit" class="btn btn-outline-secondary">Terapkan Filter</button>
         </form>
         @can('jsa.create')
-        <a href="{{ route('jsas.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Buat JSA</a>
+        <a href="{{ route('jsas.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> Buat Dokumen JSA</a>
         @endcan
     </div>
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0 small">
-            <thead class="table-light"><tr><th>No. Dokumen</th><th>Judul</th><th>Ref. HIRA</th><th>Area</th><th>Status</th><th>Pembuat</th></tr></thead>
-            <tbody>
-                @forelse($jsas as $j)
-                <tr>
-                    <td><a href="{{ route('jsas.show', $j) }}" class="fw-semibold text-decoration-none">{{ $j->document_number }}</a></td>
-                    <td>{{ $j->title }}</td>
-                    <td>{{ $j->hira->document_number ?? '-' }}</td>
-                    <td>{{ $j->area->name ?? '-' }}</td>
-                    <td><span class="badge bg-{{ $j->status === 'Disetujui' ? 'success' : ($j->status === 'Ditolak' ? 'danger' : 'warning text-dark') }}">{{ $j->status }}</span></td>
-                    <td>{{ $j->creator->name }}</td>
-                </tr>
-                @empty
-                <tr><td colspan="6" class="text-center text-muted py-4">Belum ada dokumen JSA.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-    <div class="card-footer bg-white">{{ $jsas->links() }}</div>
+
+    <table class="table hsse-table hsse-table-stack mb-0">
+        <thead><tr><th>No. Dokumen</th><th>Judul</th><th>Ref. HIRA</th><th>Area</th><th>Status</th><th>Pembuat</th></tr></thead>
+        <tbody>
+            @forelse($jsas as $j)
+            <tr class="hsse-row-clickable" data-href="{{ route('jsas.show', $j) }}">
+                <td data-label="No. Dokumen"><a href="{{ route('jsas.show', $j) }}" class="font-mono fw-semibold text-decoration-none">{{ $j->document_number }}</a></td>
+                <td data-label="Judul">{{ $j->title }}</td>
+                <td data-label="Ref. HIRA" class="font-mono">{{ $j->hira->document_number ?? '-' }}</td>
+                <td data-label="Area">{{ $j->area->name ?? '-' }}</td>
+                <td data-label="Status"><x-status-badge :status="$j->status" /></td>
+                <td data-label="Pembuat">{{ $j->creator->name }}</td>
+            </tr>
+            @empty
+            <tr><td colspan="6" class="p-0"><x-empty-state icon="bi-list-task" title="Belum ada dokumen JSA" description="Susun tahapan pekerjaan, identifikasi bahaya, dan tindakan pengendaliannya." :actionUrl="auth()->user()->can('jsa.create') ? route('jsas.create') : null" actionLabel="Buat JSA" /></td></tr>
+            @endforelse
+        </tbody>
+    </table>
+    @if($jsas->hasPages())<div class="hsse-card-body border-top">{{ $jsas->links() }}</div>@endif
 </div>
 @endsection

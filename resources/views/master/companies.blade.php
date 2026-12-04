@@ -3,57 +3,54 @@
 @section('page_title', 'Master Perusahaan / Subkontraktor')
 
 @section('content')
-<div class="row g-3">
-    <div class="col-md-4">
-        <div class="card">
-            <div class="card-header bg-white fw-semibold">Tambah Perusahaan</div>
-            <div class="card-body">
-                <form method="POST" action="{{ route('master.companies.store') }}">
+<div class="row g-4">
+    @can('master.manage')
+    <div class="col-lg-4">
+        <div class="hsse-card">
+            <div class="hsse-card-header fw-bold">Tambah Perusahaan</div>
+            <div class="hsse-card-body">
+                <form method="POST" action="{{ route('master.companies.store') }}" class="d-flex flex-column gap-3">
                     @csrf
-                    <div class="mb-2"><label class="form-label small">Kode</label><input type="text" name="code" class="form-control form-control-sm" required></div>
-                    <div class="mb-2"><label class="form-label small">Nama Perusahaan</label><input type="text" name="name" class="form-control form-control-sm" required></div>
-                    <div class="mb-2">
-                        <label class="form-label small">Tipe</label>
-                        <select name="type" class="form-select form-select-sm">
-                            <option value="subcontractor">Subkontraktor</option>
-                            <option value="internal">Internal</option>
-                        </select>
+                    <div><label class="form-label">Kode <span class="text-danger">*</span></label><input type="text" name="code" class="form-control" required></div>
+                    <div><label class="form-label">Nama Perusahaan <span class="text-danger">*</span></label><input type="text" name="name" class="form-control" required></div>
+                    <div>
+                        <label class="form-label">Tipe</label>
+                        <select name="type" class="form-select"><option value="subcontractor">Subkontraktor</option><option value="internal">Internal</option></select>
                     </div>
-                    <div class="mb-2"><label class="form-label small">PIC</label><input type="text" name="pic_name" class="form-control form-control-sm"></div>
-                    <div class="mb-2"><label class="form-label small">Telepon</label><input type="text" name="pic_phone" class="form-control form-control-sm"></div>
-                    <div class="mb-2"><label class="form-label small">Email</label><input type="email" name="email" class="form-control form-control-sm"></div>
-                    <div class="mb-3"><label class="form-label small">Alamat</label><textarea name="address" class="form-control form-control-sm" rows="2"></textarea></div>
-                    <button class="btn btn-primary btn-sm w-100">Simpan</button>
+                    <div><label class="form-label">PIC</label><input type="text" name="pic_name" class="form-control"></div>
+                    <div><label class="form-label">Telepon</label><input type="text" name="pic_phone" class="form-control"></div>
+                    <div><label class="form-label">Email</label><input type="email" name="email" class="form-control"></div>
+                    <div><label class="form-label">Alamat</label><textarea name="address" class="form-control" rows="2"></textarea></div>
+                    <button type="submit" class="btn btn-primary w-100">Simpan Perusahaan</button>
                 </form>
             </div>
         </div>
     </div>
-    <div class="col-md-8">
-        <div class="card">
-            <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                <span class="fw-semibold">Daftar Perusahaan</span>
+    @endcan
+    <div class="@can('master.manage') col-lg-8 @else col-12 @endcan">
+        <div class="hsse-card">
+            <div class="hsse-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <span class="fw-bold">Daftar Perusahaan</span>
                 <form class="d-flex gap-2" method="GET">
-                    <input type="text" name="q" value="{{ request('q') }}" class="form-control form-control-sm" placeholder="Cari...">
-                    <button class="btn btn-sm btn-outline-secondary">Cari</button>
+                    <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari nama / kode...">
+                    <button type="submit" class="btn btn-outline-secondary">Cari</button>
                 </form>
             </div>
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0 small">
-                    <thead class="table-light"><tr><th>Kode</th><th>Nama</th><th>Tipe</th><th>PIC</th><th>Status</th></tr></thead>
-                    <tbody>
-                        @foreach($companies as $c)
-                        <tr>
-                            <td class="fw-semibold">{{ $c->code }}</td>
-                            <td>{{ $c->name }}</td>
-                            <td><span class="badge bg-info-subtle text-info">{{ $c->type }}</span></td>
-                            <td>{{ $c->pic_name }} ({{ $c->pic_phone }})</td>
-                            <td>{!! $c->is_active ? '<span class="badge bg-success">Aktif</span>' : '<span class="badge bg-secondary">Nonaktif</span>' !!}</td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-            <div class="card-footer bg-white">{{ $companies->links() }}</div>
+            <table class="table hsse-table hsse-table-stack mb-0">
+                <thead><tr><th>Kode</th><th>Nama</th><th>Tipe</th><th>PIC</th><th>Status</th></tr></thead>
+                <tbody>
+                    @foreach($companies as $c)
+                    <tr>
+                        <td data-label="Kode" class="font-mono fw-semibold">{{ $c->code }}</td>
+                        <td data-label="Nama">{{ $c->name }}</td>
+                        <td data-label="Tipe"><span class="hsse-badge hsse-badge-info">{{ $c->type }}</span></td>
+                        <td data-label="PIC">{{ $c->pic_name }} ({{ $c->pic_phone }})</td>
+                        <td data-label="Status"><x-status-badge :status="$c->is_active ? 'Aktif' : 'Dibatalkan'" /></td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+            @if($companies->hasPages())<div class="hsse-card-body border-top">{{ $companies->links() }}</div>@endif
         </div>
     </div>
 </div>

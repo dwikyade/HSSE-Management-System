@@ -1,49 +1,64 @@
 @extends('layouts.app')
 @section('title', $inspection->inspection_number)
-@section('page_title', 'Detail Inspeksi: ' . $inspection->inspection_number)
+@section('page_title', 'Detail Inspeksi')
+
+@section('breadcrumbs')
+    <x-breadcrumb :items="[['label' => 'Inspeksi', 'url' => route('inspections.index')], ['label' => $inspection->inspection_number]]" />
+@endsection
 
 @section('content')
-<div class="card mb-3">
-    <div class="card-body d-flex justify-content-between align-items-center">
-        <div>
-            <h5 class="fw-bold mb-1">{{ $inspection->inspectionType->name }} ({{ $inspection->template->document_number }})</h5>
-            <div class="small text-muted">
-                Tanggal: {{ $inspection->inspection_date->format('d/m/Y') }} | Aset: {{ $inspection->asset->name ?? '-' }} |
-                Operator: {{ $inspection->operator_name ?? '-' }} (SIO: {{ $inspection->sio_number ?? '-' }})
+<div class="hsse-card mb-4">
+    <div class="hsse-card-body">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+            <div>
+                <div class="font-mono text-muted small mb-1">{{ $inspection->inspection_number }} · {{ $inspection->template->document_number }}</div>
+                <h2 class="h5 fw-bold mb-2">{{ $inspection->inspectionType->name }}</h2>
+                <x-status-badge :status="$inspection->overall_result" />
             </div>
+            <a href="{{ route('inspections.index') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Kembali ke Daftar
+            </a>
         </div>
-        <span class="badge fs-6 bg-{{ $inspection->overall_result === 'Layak' ? 'success' : ($inspection->overall_result === 'Tidak Layak' ? 'danger' : 'warning text-dark') }}">{{ $inspection->overall_result }}</span>
+        <div class="row g-3 pt-3 border-top small">
+            <div class="col-6 col-md-3"><div class="text-muted">Tanggal</div><div class="fw-semibold tabular-nums">{{ $inspection->inspection_date->format('d/m/Y') }}</div></div>
+            <div class="col-6 col-md-3"><div class="text-muted">Aset</div><div class="fw-semibold">{{ $inspection->asset->name ?? '-' }}</div></div>
+            <div class="col-6 col-md-3"><div class="text-muted">Operator</div><div class="fw-semibold">{{ $inspection->operator_name ?? '-' }}</div></div>
+            <div class="col-6 col-md-3"><div class="text-muted">No. SIO</div><div class="fw-semibold font-mono">{{ $inspection->sio_number ?? '-' }}</div></div>
+        </div>
     </div>
 </div>
 
-<div class="card mb-3">
-    <div class="card-header bg-white fw-semibold">Hasil Checklist</div>
-    <div class="table-responsive">
-        <table class="table table-sm table-bordered mb-0 small">
-            <thead class="table-light"><tr><th>Kode</th><th>Item</th><th>Hasil</th><th>Catatan</th></tr></thead>
-            <tbody>
-                @foreach($inspection->results as $res)
-                <tr>
-                    <td>{{ $res->templateItem->item_code ?? '-' }}</td>
-                    <td>{{ $res->templateItem->item_description ?? '-' }}</td>
-                    <td><span class="badge bg-{{ in_array($res->result, ['Sesuai','Y','Yes']) ? 'success' : 'danger' }}">{{ $res->result }}</span></td>
-                    <td>{{ $res->notes }}</td>
-                </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
+<div class="hsse-card mb-4">
+    <div class="hsse-card-header fw-bold">Hasil Checklist Pemeriksaan</div>
+    <table class="table hsse-table hsse-table-stack mb-0">
+        <thead><tr><th>Kode</th><th>Item Pemeriksaan</th><th>Hasil</th><th>Catatan</th></tr></thead>
+        <tbody>
+            @foreach($inspection->results as $res)
+            <tr>
+                <td data-label="Kode" class="font-mono">{{ $res->templateItem->item_code ?? '-' }}</td>
+                <td data-label="Item">{{ $res->templateItem->item_description ?? '-' }}</td>
+                <td data-label="Hasil"><x-status-badge :status="in_array($res->result, ['Sesuai','Y','Yes']) ? 'Layak' : ($res->result === 'Tidak Berlaku' ? 'Draft' : 'Tidak Layak')" /> <span class="ms-1 small">({{ $res->result }})</span></td>
+                <td data-label="Catatan">{{ $res->notes ?? '-' }}</td>
+            </tr>
+            @endforeach
+        </tbody>
+    </table>
 </div>
 
 @if($inspection->findings->count())
-<div class="card">
-    <div class="card-header bg-white fw-semibold">Temuan & Corrective Action Terkait</div>
-    <div class="card-body">
+<div class="hsse-card">
+    <div class="hsse-card-header fw-bold">Temuan &amp; Corrective Action Terkait</div>
+    <div class="hsse-card-body">
         @foreach($inspection->findings as $f)
-            <div class="mb-2">
-                <a href="{{ route('findings.show', $f) }}" class="fw-semibold">{{ $f->finding_number }} - {{ $f->title }}</a>
-                <span class="badge bg-warning text-dark">{{ $f->priority }}</span>
-                <span class="badge bg-info">{{ $f->status }}</span>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 py-2 border-bottom">
+                <div>
+                    <a href="{{ route('findings.show', $f) }}" class="font-mono fw-semibold text-decoration-none">{{ $f->finding_number }}</a>
+                    <span class="ms-2">{{ $f->title }}</span>
+                </div>
+                <div class="d-flex gap-2">
+                    <x-status-badge :status="$f->priority" />
+                    <x-status-badge :status="$f->status" />
+                </div>
             </div>
         @endforeach
     </div>

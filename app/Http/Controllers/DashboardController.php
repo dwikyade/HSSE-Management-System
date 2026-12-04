@@ -85,6 +85,47 @@ class DashboardController extends Controller
         $areas = Area::where('is_active', true)->orderBy('name')->get();
         $companies = Company::where('is_active', true)->orderBy('name')->get();
 
+        // Action-first items & real-question chart metrics for Dashboard UI
+        $urgentObservations = SafetyObservation::with('area')
+            ->where('status', 'Baru')
+            ->when($areaId, fn ($q) => $q->where('area_id', $areaId))
+            ->latest()
+            ->take(5)
+            ->get();
+
+        $overdueCas = CorrectiveAction::with(['finding', 'pic'])
+            ->where('status', '!=', 'Closed')
+            ->whereDate('due_date', '<=', now()->addDays(2)->toDateString())
+            ->orderBy('due_date')
+            ->take(5)
+            ->get();
+
+        $actionPermits = Permit::with(['permitType', 'area'])
+            ->when($isSubcontractorOnly, fn ($q) => $q->where('applicant_id', $user->id))
+            ->when($areaId, fn ($q) => $q->where('area_id', $areaId))
+            ->where(function ($q) {
+                $q->whereIn('status', ['Diajukan', 'Dalam Review HSSE', 'Menunggu SPV', 'Suspend'])
+                    ->orWhere(function ($q2) {
+                        $q2->where('status', 'Aktif')
+                            ->whereDate('end_date', '<=', now()->addDays(2)->toDateString());
+                    });
+            })
+            ->orderBy('end_date')
+            ->take(5)
+            ->get();
+
+        $caStats = CorrectiveAction::select('status', DB::raw('count(*) as total'))
+            ->groupBy('status')
+            ->pluck('total', 'status')
+            ->toArray();
+
+        $inspectionStats = Inspection::whereBetween('inspection_date', [$dateFrom, $dateTo])
+            ->when($areaId, fn ($q) => $q->where('area_id', $areaId))
+            ->select('overall_result', DB::raw('count(*) as total'))
+            ->groupBy('overall_result')
+            ->pluck('total', 'overall_result')
+            ->toArray();
+
         return view('dashboard', compact(
             'permitStats',
             'activePermitsCount',
@@ -103,7 +144,12 @@ class DashboardController extends Controller
             'areaId',
             'companyId',
             'dateFrom',
-            'dateTo'
+            'dateTo',
+            'urgentObservations',
+            'overdueCas',
+            'actionPermits',
+            'caStats',
+            'inspectionStats'
         ));
     }
 }

@@ -3,48 +3,42 @@
 @section('page_title', 'Manpower Monitoring (Pemantauan Tenaga Kerja)')
 
 @section('content')
-<div class="card mb-3">
-    <div class="card-body py-2">
+<div class="hsse-card mb-4">
+    <div class="hsse-card-body py-3">
         <form method="GET" class="row g-2 align-items-end">
-            <div class="col-md-2"><label class="form-label small mb-1">Dari Tanggal</label><input type="date" name="date_from" value="{{ $dateFrom }}" class="form-control form-control-sm"></div>
-            <div class="col-md-2"><label class="form-label small mb-1">Sampai Tanggal</label><input type="date" name="date_to" value="{{ $dateTo }}" class="form-control form-control-sm"></div>
-            <div class="col-md-3">
-                <label class="form-label small mb-1">Area</label>
-                <select name="area_id" class="form-select form-select-sm">
-                    <option value="">Semua Area</option>
-                    @foreach($areas as $a)<option value="{{ $a->id }}" @selected($areaId == $a->id)>{{ $a->name }}</option>@endforeach
-                </select>
+            <div class="col-6 col-md-2"><label class="form-label">Dari Tanggal</label><input type="date" name="date_from" value="{{ $dateFrom }}" class="form-control"></div>
+            <div class="col-6 col-md-2"><label class="form-label">Sampai Tanggal</label><input type="date" name="date_to" value="{{ $dateTo }}" class="form-control"></div>
+            <div class="col-6 col-md-3">
+                <label class="form-label">Area</label>
+                <select name="area_id" class="form-select"><option value="">Semua Area</option>@foreach($areas as $a)<option value="{{ $a->id }}" @selected($areaId == $a->id)>{{ $a->name }}</option>@endforeach</select>
             </div>
-            <div class="col-md-3">
-                <label class="form-label small mb-1">Perusahaan</label>
-                <select name="company_id" class="form-select form-select-sm">
-                    <option value="">Semua Perusahaan</option>
-                    @foreach($companies as $c)<option value="{{ $c->id }}" @selected($companyId == $c->id)>{{ $c->name }}</option>@endforeach
-                </select>
+            <div class="col-6 col-md-3">
+                <label class="form-label">Perusahaan</label>
+                <select name="company_id" class="form-select"><option value="">Semua Perusahaan</option>@foreach($companies as $c)<option value="{{ $c->id }}" @selected($companyId == $c->id)>{{ $c->name }}</option>@endforeach</select>
             </div>
-            <div class="col-md-2"><button class="btn btn-primary btn-sm w-100">Filter</button></div>
+            <div class="col-12 col-md-2"><button type="submit" class="btn btn-outline-secondary w-100">Terapkan Filter</button></div>
         </form>
     </div>
 </div>
 
-<div class="row g-3 mb-3">
+<div class="row g-3 mb-4">
     <div class="col-md-4">
-        <div class="card stat-card border-primary h-100">
-            <div class="card-body">
-                <div class="text-muted small">Total Tenaga Kerja Aktif (Unik)</div>
-                <div class="fs-2 fw-bold text-primary">{{ $uniqueWorkers->count() }}</div>
-                <small class="text-muted">Dari {{ $permits->count() }} permit aktif/disetujui</small>
+        <div class="hsse-card h-100">
+            <div class="hsse-card-body">
+                <div class="small text-muted fw-semibold">Total Tenaga Kerja Aktif (Unik)</div>
+                <div class="kpi-value tabular-nums my-1">{{ $uniqueWorkers->count() }}</div>
+                <div class="small text-muted">Dari {{ $permits->count() }} izin kerja aktif/disetujui</div>
             </div>
         </div>
     </div>
     <div class="col-md-8">
-        <div class="card h-100">
-            <div class="card-header bg-white fw-semibold">Rekap per Perusahaan / Subkontraktor</div>
-            <div class="card-body d-flex flex-wrap gap-3">
+        <div class="hsse-card h-100">
+            <div class="hsse-card-header fw-bold">Rekap per Perusahaan / Subkontraktor</div>
+            <div class="hsse-card-body d-flex flex-wrap gap-3">
                 @forelse($byCompany as $compName => $count)
-                    <div class="border rounded px-3 py-2 bg-light">
+                    <div class="hsse-panel-subtle border">
                         <div class="small text-muted">{{ $compName }}</div>
-                        <div class="fs-5 fw-bold">{{ $count }} <span class="fs-6 fw-normal">orang</span></div>
+                        <div class="fs-5 fw-bold tabular-nums">{{ $count }} <span class="fs-6 fw-normal">orang</span></div>
                     </div>
                 @empty
                     <div class="text-muted small">Tidak ada data tenaga kerja aktif pada periode ini.</div>
@@ -54,28 +48,26 @@
     </div>
 </div>
 
-<div class="card">
-    <div class="card-header bg-white fw-semibold">Detail Tenaga Kerja Aktif</div>
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0 small">
-            <thead class="table-light"><tr><th>Nama Pekerja</th><th>Perusahaan</th><th>Jabatan</th><th>Permit Terkait</th></tr></thead>
-            <tbody>
-                @forelse($uniqueWorkers as $entry)
-                <tr>
-                    <td class="fw-semibold">{{ $entry['worker']->name }}</td>
-                    <td>{{ $entry['worker']->company->name ?? '-' }}</td>
-                    <td>{{ $entry['worker']->position ?? '-' }}</td>
-                    <td>
-                        @foreach($entry['permits'] as $p)
-                            <a href="{{ route('permits.show', $p) }}" class="badge bg-info-subtle text-info text-decoration-none">{{ $p->permit_number }} ({{ $p->area->name ?? '-' }})</a>
-                        @endforeach
-                    </td>
-                </tr>
-                @empty
-                <tr><td colspan="4" class="text-center text-muted py-4">Tidak ada tenaga kerja tercatat.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+<div class="hsse-card">
+    <div class="hsse-card-header fw-bold">Detail Tenaga Kerja Aktif</div>
+    <table class="table hsse-table hsse-table-stack mb-0">
+        <thead><tr><th>Nama Pekerja</th><th>Perusahaan</th><th>Jabatan</th><th>Izin Kerja Terkait</th></tr></thead>
+        <tbody>
+            @forelse($uniqueWorkers as $entry)
+            <tr>
+                <td data-label="Nama Pekerja" class="fw-semibold">{{ $entry['worker']->name }}</td>
+                <td data-label="Perusahaan">{{ $entry['worker']->company->name ?? '-' }}</td>
+                <td data-label="Jabatan">{{ $entry['worker']->position ?? '-' }}</td>
+                <td data-label="Izin Kerja">
+                    @foreach($entry['permits'] as $p)
+                        <a href="{{ route('permits.show', $p) }}" class="hsse-badge hsse-badge-info text-decoration-none font-mono me-1">{{ $p->permit_number }} ({{ $p->area->name ?? '-' }})</a>
+                    @endforeach
+                </td>
+            </tr>
+            @empty
+            <tr><td colspan="4" class="p-0"><x-empty-state icon="bi-people" title="Tidak ada tenaga kerja tercatat" description="Tenaga kerja yang terdaftar pada izin kerja aktif akan tampil di sini." /></td></tr>
+            @endforelse
+        </tbody>
+    </table>
 </div>
 @endsection

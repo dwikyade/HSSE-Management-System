@@ -3,42 +3,42 @@
 @section('page_title', 'HIRA (Hazard Identification & Risk Assessment)')
 
 @section('content')
-<div class="card">
-    <div class="card-header bg-white d-flex justify-content-between align-items-center">
-        <form method="GET" class="d-flex gap-2">
-            <input type="text" name="q" value="{{ request('q') }}" class="form-control form-control-sm" placeholder="Cari nomor / judul...">
-            <select name="status" class="form-select form-select-sm">
+<div class="hsse-card">
+    <div class="hsse-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <form method="GET" class="d-flex flex-wrap gap-2">
+            <input type="text" name="q" value="{{ request('q') }}" class="form-control w-auto" placeholder="Cari nomor / judul..." aria-label="Cari HIRA">
+            <select name="status" class="form-select w-auto" aria-label="Filter status HIRA">
                 <option value="">Semua Status</option>
                 @foreach(['Draft','Diajukan','Perlu Revisi','Disetujui','Ditolak'] as $st)
                     <option value="{{ $st }}" @selected(request('status') == $st)>{{ $st }}</option>
                 @endforeach
             </select>
-            <button class="btn btn-sm btn-outline-secondary">Filter</button>
+            <button type="submit" class="btn btn-outline-secondary">Terapkan Filter</button>
         </form>
         @can('hira.create')
-        <a href="{{ route('hiras.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Buat HIRA</a>
+        <a href="{{ route('hiras.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Buat Dokumen HIRA
+        </a>
         @endcan
     </div>
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0 small">
-            <thead class="table-light"><tr><th>No. Dokumen</th><th>Judul</th><th>Area</th><th>Perusahaan</th><th>Versi</th><th>Status</th><th>Pembuat</th></tr></thead>
-            <tbody>
-                @forelse($hiras as $h)
-                <tr>
-                    <td><a href="{{ route('hiras.show', $h) }}" class="fw-semibold text-decoration-none">{{ $h->document_number }}</a></td>
-                    <td>{{ $h->title }}</td>
-                    <td>{{ $h->area->name ?? '-' }}</td>
-                    <td>{{ $h->company->name ?? '-' }}</td>
-                    <td>v{{ $h->version }}</td>
-                    <td><span class="badge bg-{{ $h->status === 'Disetujui' ? 'success' : ($h->status === 'Ditolak' ? 'danger' : 'warning text-dark') }}">{{ $h->status }}</span></td>
-                    <td>{{ $h->creator->name }}</td>
-                </tr>
-                @empty
-                <tr><td colspan="7" class="text-center text-muted py-4">Belum ada dokumen HIRA.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-    <div class="card-footer bg-white">{{ $hiras->links() }}</div>
+
+    <table class="table hsse-table hsse-table-stack mb-0">
+        <thead><tr><th>No. Dokumen</th><th>Judul</th><th>Area &amp; Perusahaan</th><th>Versi</th><th>Status</th><th>Pembuat</th></tr></thead>
+        <tbody>
+            @forelse($hiras as $h)
+            <tr class="hsse-row-clickable" data-href="{{ route('hiras.show', $h) }}">
+                <td data-label="No. Dokumen"><a href="{{ route('hiras.show', $h) }}" class="font-mono fw-semibold text-decoration-none">{{ $h->document_number }}</a></td>
+                <td data-label="Judul">{{ $h->title }}</td>
+                <td data-label="Area & Perusahaan">{{ $h->area->name ?? '-' }} <div class="small text-muted">{{ $h->company->name ?? '-' }}</div></td>
+                <td data-label="Versi" class="font-mono">v{{ $h->version }}</td>
+                <td data-label="Status"><x-status-badge :status="$h->status" /></td>
+                <td data-label="Pembuat">{{ $h->creator->name }}</td>
+            </tr>
+            @empty
+            <tr><td colspan="6" class="p-0"><x-empty-state icon="bi-exclamation-triangle" title="Belum ada dokumen HIRA" description="Buat analisis bahaya dan penilaian risiko (HIRA) untuk pekerjaan." :actionUrl="auth()->user()->can('hira.create') ? route('hiras.create') : null" actionLabel="Buat HIRA" /></td></tr>
+            @endforelse
+        </tbody>
+    </table>
+    @if($hiras->hasPages())<div class="hsse-card-body border-top">{{ $hiras->links() }}</div>@endif
 </div>
 @endsection

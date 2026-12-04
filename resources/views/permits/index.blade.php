@@ -3,61 +3,80 @@
 @section('page_title', 'Permit / Pengajuan Izin Kerja')
 
 @section('content')
-<div class="card">
-    <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <form method="GET" class="d-flex gap-2 flex-wrap">
-            <input type="text" name="q" value="{{ request('q') }}" class="form-control form-control-sm" placeholder="No. Permit / Judul...">
-            <select name="permit_type_id" class="form-select form-select-sm">
+<div class="hsse-card">
+    <div class="hsse-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <form method="GET" class="d-flex flex-wrap gap-2">
+            <input type="text" name="q" value="{{ request('q') }}" class="form-control w-auto" placeholder="Cari No. Permit / Judul..." aria-label="Cari permit">
+            <select name="permit_type_id" class="form-select w-auto" aria-label="Filter jenis permit">
                 <option value="">Semua Jenis</option>
-                @foreach($permitTypes as $pt)<option value="{{ $pt->id }}" @selected(request('permit_type_id') == $pt->id)>{{ $pt->name }}</option>@endforeach
+                @foreach($permitTypes as $pt)
+                    <option value="{{ $pt->id }}" @selected(request('permit_type_id') == $pt->id)>{{ $pt->name }}</option>
+                @endforeach
             </select>
-            <select name="status" class="form-select form-select-sm">
+            <select name="status" class="form-select w-auto" aria-label="Filter status permit">
                 <option value="">Semua Status</option>
                 @foreach(['Draft','Diajukan','Perlu Revisi','Menunggu SPV','Aktif','Suspend','Ditutup','Ditolak'] as $st)
                     <option value="{{ $st }}" @selected(request('status') == $st)>{{ $st }}</option>
                 @endforeach
             </select>
-            <button class="btn btn-sm btn-outline-secondary">Filter</button>
+            <button type="submit" class="btn btn-outline-secondary">Terapkan Filter</button>
         </form>
-        <div class="d-flex gap-2">
-            <a href="{{ route('export.permits') }}" class="btn btn-outline-success btn-sm"><i class="bi bi-file-earmark-spreadsheet"></i> Export CSV</a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('export.permits') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i> Ekspor CSV
+            </a>
             @can('permit.create')
-            <a href="{{ route('permits.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Ajukan Permit</a>
+            <a href="{{ route('permits.create') }}" class="btn btn-primary">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Ajukan Izin Kerja
+            </a>
             @endcan
         </div>
     </div>
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0 small">
-            <thead class="table-light">
-                <tr><th>No. Permit</th><th>Jenis</th><th>Pekerjaan</th><th>Perusahaan</th><th>Area</th><th>Tanggal</th><th>Status</th></tr>
-            </thead>
-            <tbody>
-                @forelse($permits as $p)
-                <tr>
-                    <td><a href="{{ route('permits.show', $p) }}" class="fw-semibold text-decoration-none">{{ $p->permit_number }}</a></td>
-                    <td><span class="badge bg-info-subtle text-info">{{ $p->permitType->name ?? '-' }}</span></td>
-                    <td>{{ Str::limit($p->work_title, 40) }}</td>
-                    <td>{{ $p->company->name ?? '-' }}</td>
-                    <td>{{ $p->area->name ?? '-' }}</td>
-                    <td>{{ $p->start_date->format('d/m/Y') }} - {{ $p->end_date->format('d/m/Y') }}</td>
-                    <td>
-                        @php
-                            $badge = match($p->status) {
-                                'Aktif' => 'success',
-                                'Suspend', 'Ditolak' => 'danger',
-                                'Ditutup' => 'secondary',
-                                default => 'warning text-dark',
-                            };
-                        @endphp
-                        <span class="badge bg-{{ $badge }}">{{ $p->status }}</span>
-                    </td>
-                </tr>
-                @empty
-                <tr><td colspan="7" class="text-center text-muted py-4">Belum ada pengajuan permit.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-    <div class="card-footer bg-white">{{ $permits->links() }}</div>
+
+    <table class="table hsse-table hsse-table-stack mb-0">
+        <thead>
+            <tr>
+                <th>No. Permit</th>
+                <th>Jenis</th>
+                <th>Pekerjaan</th>
+                <th>Perusahaan &amp; Area</th>
+                <th>Masa Berlaku</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($permits as $p)
+            <tr class="hsse-row-clickable" data-href="{{ route('permits.show', $p) }}">
+                <td data-label="No. Permit">
+                    <a href="{{ route('permits.show', $p) }}" class="font-mono fw-semibold text-decoration-none">{{ $p->permit_number }}</a>
+                </td>
+                <td data-label="Jenis"><span class="hsse-badge hsse-badge-neutral">{{ $p->permitType->name ?? '-' }}</span></td>
+                <td data-label="Pekerjaan">{{ Str::limit($p->work_title, 42) }}</td>
+                <td data-label="Perusahaan & Area">
+                    <div class="fw-medium">{{ $p->company->name ?? '-' }}</div>
+                    <div class="small text-muted">{{ $p->area->name ?? '-' }}</div>
+                </td>
+                <td data-label="Masa Berlaku" class="tabular-nums">{{ $p->start_date->format('d/m/Y') }} – {{ $p->end_date->format('d/m/Y') }}</td>
+                <td data-label="Status"><x-status-badge :status="$p->status" /></td>
+            </tr>
+            @empty
+            <tr>
+                <td colspan="6" class="p-0">
+                    <x-empty-state
+                        icon="bi-file-earmark-text"
+                        title="Belum ada pengajuan izin kerja"
+                        description="Ajukan izin kerja umum atau khusus sebelum pekerjaan berisiko dimulai."
+                        :actionUrl="auth()->user()->can('permit.create') ? route('permits.create') : null"
+                        actionLabel="Ajukan Izin Kerja"
+                    />
+                </td>
+            </tr>
+            @endforelse
+        </tbody>
+    </table>
+
+    @if($permits->hasPages())
+    <div class="hsse-card-body border-top">{{ $permits->links() }}</div>
+    @endif
 </div>
 @endsection

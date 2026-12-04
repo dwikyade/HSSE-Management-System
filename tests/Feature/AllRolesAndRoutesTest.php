@@ -69,6 +69,13 @@ class AllRolesAndRoutesTest extends TestCase
             '/master/work-types',
             '/master/workers',
             '/master/equipment',
+            '/permits/' . \App\Models\Permit::first()->id,
+            '/hiras/' . \App\Models\Hira::first()->id,
+            '/jsas/' . \App\Models\Jsa::first()->id,
+            '/inspections/' . \App\Models\Inspection::first()->id,
+            '/findings/' . \App\Models\Finding::first()->id,
+            '/observations/' . \App\Models\SafetyObservation::first()->id,
+            '/safety-activities/' . \App\Models\SafetyActivity::first()->id,
         ];
 
         foreach ($hsseRoutes as $uri) {

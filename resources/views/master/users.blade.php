@@ -3,89 +3,75 @@
 @section('page_title', 'Manajemen Akun & Role')
 
 @section('content')
-<div class="row g-3">
-    <div class="col-md-4">
-        <div class="card">
-            <div class="card-header bg-white fw-semibold">Buat Akun Baru</div>
-            <div class="card-body">
-                <form method="POST" action="{{ route('master.users.store') }}">
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="hsse-card">
+            <div class="hsse-card-header fw-bold">Buat Akun Pengguna</div>
+            <div class="hsse-card-body">
+                <form method="POST" action="{{ route('master.users.store') }}" class="d-flex flex-column gap-3">
                     @csrf
-                    <div class="mb-2"><label class="form-label small">Nama</label><input type="text" name="name" class="form-control form-control-sm" required></div>
-                    <div class="mb-2"><label class="form-label small">Email</label><input type="email" name="email" class="form-control form-control-sm" required></div>
-                    <div class="mb-2"><label class="form-label small">Password (min 8)</label><input type="password" name="password" class="form-control form-control-sm" required></div>
-                    <div class="mb-2"><label class="form-label small">Jabatan</label><input type="text" name="position" class="form-control form-control-sm"></div>
-                    <div class="mb-2">
-                        <label class="form-label small">Perusahaan</label>
-                        <select name="company_id" class="form-select form-select-sm">
-                            <option value="">-- Internal / Umum --</option>
-                            @foreach($companies as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach
-                        </select>
-                    </div>
-                    <div class="mb-2">
-                        <label class="form-label small">Area (Opsional)</label>
-                        <select name="area_id" class="form-select form-select-sm">
-                            <option value="">-- Semua Area --</option>
-                            @foreach($areas as $a)<option value="{{ $a->id }}">{{ $a->name }}</option>@endforeach
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label small fw-semibold">Role</label>
+                    <div><label class="form-label">Nama <span class="text-danger">*</span></label><input type="text" name="name" class="form-control" required></div>
+                    <div><label class="form-label">Email <span class="text-danger">*</span></label><input type="email" name="email" class="form-control" required></div>
+                    <div><label class="form-label">Password (min 8 karakter) <span class="text-danger">*</span></label><input type="password" name="password" class="form-control" required></div>
+                    <div><label class="form-label">Jabatan</label><input type="text" name="position" class="form-control"></div>
+                    <div><label class="form-label">Perusahaan</label><select name="company_id" class="form-select"><option value="">-- Internal / Umum --</option>@foreach($companies as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</select></div>
+                    <div><label class="form-label">Area (Opsional)</label><select name="area_id" class="form-select"><option value="">-- Semua Area --</option>@foreach($areas as $a)<option value="{{ $a->id }}">{{ $a->name }}</option>@endforeach</select></div>
+                    <div>
+                        <label class="form-label">Role <span class="text-danger">*</span></label>
                         @foreach($roles as $role)
-                        <div class="form-check">
+                        <div class="form-check mb-1">
                             <input class="form-check-input" type="checkbox" name="roles[]" value="{{ $role->name }}" id="role_{{ $role->id }}">
                             <label class="form-check-label small" for="role_{{ $role->id }}">{{ $role->name }}</label>
                         </div>
                         @endforeach
                     </div>
-                    <button class="btn btn-primary btn-sm w-100">Simpan Akun</button>
+                    <button type="submit" class="btn btn-primary w-100">Simpan Akun Baru</button>
                 </form>
             </div>
         </div>
     </div>
-    <div class="col-md-8">
-        <div class="card">
-            <div class="card-header bg-white fw-semibold">Daftar Pengguna</div>
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0 small">
-                    <thead class="table-light"><tr><th>Nama / Email</th><th>Perusahaan</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
-                    <tbody>
-                        @foreach($users as $u)
-                        <tr>
-                            <td><div class="fw-semibold">{{ $u->name }}</div><div class="text-muted">{{ $u->email }}</div></td>
-                            <td>{{ $u->company->name ?? 'Internal' }}</td>
-                            <td>@foreach($u->roles as $r)<span class="badge bg-primary-subtle text-primary">{{ $r->name }}</span>@endforeach</td>
-                            <td>{!! $u->is_active ? '<span class="badge bg-success">Aktif</span>' : '<span class="badge bg-secondary">Nonaktif</span>' !!}</td>
-                            <td>
-                                <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#userModal{{ $u->id }}">Edit</button>
-                                <div class="modal fade" id="userModal{{ $u->id }}" tabindex="-1">
-                                    <div class="modal-dialog modal-sm">
-                                        <form class="modal-content" method="POST" action="{{ route('master.users.roles', $u) }}">
-                                            @csrf @method('PUT')
-                                            <div class="modal-header"><h6 class="modal-title">Edit Role: {{ $u->name }}</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-                                            <div class="modal-body">
-                                                @foreach($roles as $role)
-                                                <div class="form-check mb-1">
-                                                    <input class="form-check-input" type="checkbox" name="roles[]" value="{{ $role->name }}" @checked($u->hasRole($role->name))>
-                                                    <label class="form-check-label small">{{ $role->name }}</label>
-                                                </div>
-                                                @endforeach
-                                                <hr>
-                                                <div class="form-check">
-                                                    <input class="form-check-input" type="checkbox" name="is_active" value="1" @checked($u->is_active)>
-                                                    <label class="form-check-label small">Akun Aktif</label>
-                                                </div>
+    <div class="col-lg-8">
+        <div class="hsse-card">
+            <div class="hsse-card-header fw-bold">Daftar Pengguna</div>
+            <table class="table hsse-table hsse-table-stack mb-0">
+                <thead><tr><th>Nama &amp; Email</th><th>Perusahaan</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
+                <tbody>
+                    @foreach($users as $u)
+                    <tr>
+                        <td data-label="Pengguna"><div class="fw-semibold">{{ $u->name }}</div><div class="small text-muted">{{ $u->email }}</div></td>
+                        <td data-label="Perusahaan">{{ $u->company->name ?? 'Internal' }}</td>
+                        <td data-label="Role">@foreach($u->roles as $r)<span class="hsse-badge hsse-badge-info me-1">{{ $r->name }}</span>@endforeach</td>
+                        <td data-label="Status"><x-status-badge :status="$u->is_active ? 'Aktif' : 'Dibatalkan'" /></td>
+                        <td data-label="Aksi">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#userModal{{ $u->id }}">Ubah Role</button>
+                            <div class="modal fade" id="userModal{{ $u->id }}" tabindex="-1">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <form class="modal-content" method="POST" action="{{ route('master.users.roles', $u) }}">
+                                        @csrf @method('PUT')
+                                        <div class="modal-header"><h6 class="modal-title fw-bold">Edit Role: {{ $u->name }}</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                                        <div class="modal-body">
+                                            @foreach($roles as $role)
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" name="roles[]" value="{{ $role->name }}" @checked($u->hasRole($role->name))>
+                                                <label class="form-check-label">{{ $role->name }}</label>
                                             </div>
-                                            <div class="modal-footer"><button class="btn btn-primary btn-sm">Update</button></div>
-                                        </form>
-                                    </div>
+                                            @endforeach
+                                            <hr>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="is_active" value="1" @checked($u->is_active)>
+                                                <label class="form-check-label fw-semibold">Akun Aktif</label>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer"><button type="submit" class="btn btn-primary">Simpan Perubahan Role</button></div>
+                                    </form>
                                 </div>
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-            <div class="card-footer bg-white">{{ $users->links() }}</div>
+                            </div>
+                        </td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+            @if($users->hasPages())<div class="hsse-card-body border-top">{{ $users->links() }}</div>@endif
         </div>
     </div>
 </div>

@@ -3,31 +3,29 @@
 @section('page_title', 'Audit Trail / Riwayat Aktivitas')
 
 @section('content')
-<div class="card">
-    <div class="card-header bg-white d-flex justify-content-between align-items-center">
-        <span class="fw-semibold">Log Aktivitas Sistem</span>
+<div class="hsse-card">
+    <div class="hsse-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span class="fw-bold">Log Aktivitas Sistem</span>
         <form method="GET" class="d-flex gap-2">
-            <input type="text" name="q" value="{{ request('q') }}" class="form-control form-control-sm" placeholder="Cari deskripsi...">
-            <button class="btn btn-sm btn-outline-secondary">Filter</button>
+            <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari deskripsi aktivitas...">
+            <button type="submit" class="btn btn-outline-secondary">Filter</button>
         </form>
     </div>
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0 small">
-            <thead class="table-light"><tr><th>Waktu</th><th>Pengguna</th><th>Modul</th><th>Aksi</th><th>Deskripsi</th><th>IP</th></tr></thead>
-            <tbody>
-                @foreach($logs as $log)
-                <tr>
-                    <td>{{ $log->created_at?->format('d/m/Y H:i:s') }}</td>
-                    <td>{{ $log->user->name ?? 'Sistem / Publik' }}</td>
-                    <td><span class="badge bg-secondary">{{ $log->module }}</span></td>
-                    <td><code>{{ $log->action }}</code></td>
-                    <td>{{ $log->description }}</td>
-                    <td class="text-muted">{{ $log->ip_address }}</td>
-                </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
-    <div class="card-footer bg-white">{{ $logs->links() }}</div>
+    <table class="table hsse-table hsse-table-stack mb-0">
+        <thead><tr><th>Waktu</th><th>Pengguna</th><th>Modul</th><th>Aksi</th><th>Deskripsi</th><th>IP</th></tr></thead>
+        <tbody>
+            @foreach($logs as $log)
+            <tr>
+                <td data-label="Waktu" class="tabular-nums">{{ $log->created_at?->format('d/m/Y H:i:s') }}</td>
+                <td data-label="Pengguna">{{ $log->user->name ?? 'Sistem / Publik' }}</td>
+                <td data-label="Modul"><span class="hsse-badge hsse-badge-neutral">{{ $log->module }}</span></td>
+                <td data-label="Aksi"><code>{{ $log->action }}</code></td>
+                <td data-label="Deskripsi">{{ $log->description }}</td>
+                <td data-label="IP" class="font-mono text-muted">{{ $log->ip_address }}</td>
+            </tr>
+            @endforeach
+        </tbody>
+    </table>
+    @if($logs->hasPages())<div class="hsse-card-body border-top">{{ $logs->links() }}</div>@endif
 </div>
 @endsection
