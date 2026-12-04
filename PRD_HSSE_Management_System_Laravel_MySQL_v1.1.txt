@@ -1,0 +1,702 @@
+PRODUCT REQUIREMENTS
+DOCUMENT
+HSSE MANAGEMENT SYSTEM
+Platform terintegrasi untuk pengelolaan izin kerja,
+analisis risiko, inspeksi, keselamatan, dan APD
+Versi 1.0  |  4 Desember 2026
+Disusun berdasarkan dokumen “Flow Alur Proses Kerja Website (RW)”
+
+## Informasi Dokumen
+
+### Riwayat Perubahan
+
+## Daftar Isi
+1. Ringkasan Produk
+2. Latar Belakang dan Masalah
+3. Tujuan dan Indikator Keberhasilan
+4. Ruang Lingkup
+5. Pengguna dan Hak Akses
+6. Gambaran Alur Sistem Utama
+7. Kebutuhan Fungsional per Modul
+8. Aturan Bisnis dan Validasi Alur
+9. Kebutuhan Nonfungsional
+10. Struktur Data Awal
+11. Integrasi dan Notifikasi
+12. Laporan dan Dashboard
+13. Teknologi dan Arsitektur
+14. Kriteria Penerimaan
+15. Prioritas Pengembangan
+16. Asumsi, Risiko, dan Hal yang Perlu Dikonfirmasi
+
+## 1. Ringkasan Produk
+HSSE Management System adalah aplikasi web terintegrasi untuk membantu organisasi mengelola proses keselamatan dan kesehatan kerja, pengendalian risiko, izin kerja, inspeksi, pelaporan kondisi tidak aman, kegiatan keselamatan, serta pengelolaan alat pelindung diri (APD).
+Sistem menggunakan satu akun terpusat untuk pengguna internal dan pihak yang diberi akses, dengan hak akses berdasarkan peran. Setiap modul menyimpan data terstruktur sehingga informasi dapat ditampilkan pada dashboard, ditelusuri melalui riwayat aktivitas, dan digunakan sebagai dasar pemantauan.
+PRD ini mempertahankan sembilan modul pada flow sumber. Alur yang belum dijelaskan secara rinci pada sumber ditandai sebagai rekomendasi atau asumsi agar dapat divalidasi sebelum implementasi.
+
+## 2. Latar Belakang dan Masalah
+Proses HSSE tersebar ke beberapa aktivitas operasional yang memerlukan pencatatan dan persetujuan berbeda.
+Pengajuan izin kerja membutuhkan pemeriksaan persyaratan, analisis bahaya, pengukuran kondisi kerja, dan persetujuan sebelum pekerjaan dimulai.
+Data JSA dan HIRA perlu terhubung dengan izin kerja agar analisis bahaya dan pengendalian yang disetujui dapat menjadi acuan pelaksanaan.
+Inspeksi perlu menghasilkan temuan, tingkat prioritas, dan tindakan perbaikan yang dapat dipantau sampai selesai.
+Safety Observation perlu menyediakan kanal pelaporan yang mudah digunakan, termasuk opsi pelaporan tanpa login sebagaimana flow sumber.
+Data kegiatan, tenaga kerja, izin, inspeksi, dan APD perlu dihimpun agar HSSE dapat melakukan monitoring melalui dashboard.
+
+## 3. Tujuan dan Indikator Keberhasilan
+Memusatkan proses operasional HSSE dalam satu aplikasi web.
+Meningkatkan keterlacakan status pengajuan, persetujuan, temuan, dan tindakan perbaikan.
+Mengurangi pengajuan izin kerja yang tidak lengkap atau tidak memenuhi persyaratan.
+Menyediakan data pemantauan rencana kerja dan tenaga kerja melalui Daily Work Plan dan Manpower Monitoring.
+Menyediakan rekap inspeksi, observasi keselamatan, kegiatan, serta persediaan dan distribusi APD.
+
+## 4. Ruang Lingkup
+
+### 4.1 Modul yang termasuk dalam ruang lingkup
+
+### 4.2 Di luar ruang lingkup awal
+Integrasi otomatis dengan sistem HR/payroll atau sistem ERP eksternal.
+Integrasi sensor gas/IoT secara langsung; pengukuran pada tahap awal dicatat manual oleh petugas.
+Aplikasi mobile native Android/iOS; tahap awal berupa web responsif.
+Tanda tangan elektronik tersertifikasi; persetujuan awal menggunakan akun pengguna dan jejak audit.
+Pengadaan barang dan pembayaran vendor secara end-to-end; modul APD hanya mencatat kebutuhan/pengadaan dan status penerimaan.
+
+## 5. Pengguna dan Hak Akses
+Daftar peran berikut merupakan rancangan awal berdasarkan aktivitas pada flow. Nama jabatan, struktur approval, dan batas kewenangan wajib dikonfirmasi oleh organisasi.
+Catatan: Satu pengguna dapat memiliki lebih dari satu peran bila diperlukan. Hak akses harus dibatasi berdasarkan role dan, bila relevan, area kerja.
+
+## 6. Gambaran Alur Sistem Utama
+
+#### 6.1 Alur umum aplikasi
+1. Pengguna membuka website HSSE Management System.
+2. Pengguna login menggunakan akun terdaftar.
+3. Sistem memvalidasi identitas, status akun, dan hak akses.
+4. Jika valid, sistem menampilkan dashboard sesuai role.
+5. Pengguna memilih salah satu modul yang diizinkan.
+6. Pengguna membuat, memperbarui, meninjau, atau memantau data sesuai kewenangan.
+7. Sistem memvalidasi input dan menyimpan data beserta status serta riwayat aktivitas.
+8. Dashboard dan laporan diperbarui berdasarkan data yang tersimpan.
+9. Pengguna dapat logout untuk mengakhiri sesi.
+Catatan: Safety Observation memiliki halaman pelaporan publik terpisah dan tidak memerlukan login untuk mengirim laporan.
+
+### 6.2 Navigasi dashboard
+Dashboard menjadi titik masuk ke sembilan modul. Menu ditampilkan berdasarkan hak akses. Pengguna tidak boleh dapat membuka halaman atau melakukan aksi yang tidak diizinkan hanya dengan mengetik URL secara langsung.
+
+### 6.3 Hubungan antar-modul
+JSA dan HIRA menjadi referensi analisis bahaya dan pengendalian untuk pekerjaan yang memerlukan permit.
+Permit yang disetujui menyimpan data izin, menghasilkan dokumen PDF, dan menjadi sumber informasi untuk Daily Work Plan serta Manpower Monitoring.
+Inspeksi dapat menghasilkan temuan dan corrective action; status tindakan perbaikan dapat dipantau sampai diverifikasi.
+Safety Observation masuk ke antrean review HSSE dan dapat ditindaklanjuti sebagai temuan/tindakan perbaikan bila diperlukan.
+Safety Activity menyimpan jadwal, peserta, kehadiran, dokumentasi, dan evaluasi untuk rekap statistik.
+PPE Management menyimpan stok, permintaan, distribusi, penerima, dan kondisi APD; data APD dapat menjadi referensi inspeksi APD.
+
+## 7. Kebutuhan Fungsional per Modul
+
+### 7.1 Daily Work Plan
+Tujuan: menampilkan rencana pekerjaan harian dan status pelaksanaannya. Pada flow sumber, modul ini menerima integrasi data permit yang disetujui dan menampilkan rencana pekerjaan.
+Pengguna berwenang dapat membuat rencana kerja berdasarkan tanggal, area, jenis pekerjaan, deskripsi, pelaksana, dan penanggung jawab.
+Rencana kerja dapat dihubungkan dengan permit yang relevan.
+Sistem menampilkan daftar rencana kerja dalam tampilan harian dan filter tanggal/area/status.
+Status rencana kerja minimal: Draft, Direncanakan, Berlangsung, Selesai, Dibatalkan.
+Permit yang disetujui dapat ditampilkan sebagai referensi/tautan pada rencana kerja; sinkronisasi otomatis hanya dilakukan jika hubungan datanya sudah ditetapkan.
+
+#### Alur Daily Work Plan
+1. Pengguna membuka Daily Work Plan.
+2. Memilih tanggal dan area kerja.
+3. Membuat atau melihat rencana pekerjaan.
+4. Mengisi pekerjaan, PIC, pelaksana, dan referensi permit bila tersedia.
+5. Sistem memvalidasi dan menyimpan rencana.
+6. Pengguna memperbarui status pelaksanaan.
+7. Dashboard menampilkan rencana dan status pekerjaan.
+
+### 7.2 Manpower Monitoring
+Tujuan: memantau statistik tenaga kerja yang terlibat dalam pekerjaan. Flow sumber menunjukkan data permit tersimpan dan ditampilkan pada Dashboard Manpower Monitoring sebagai statistik tenaga kerja.
+Menampilkan jumlah tenaga kerja berdasarkan tanggal, area, perusahaan/subkontraktor, dan pekerjaan.
+Menghubungkan data tenaga kerja dengan permit atau rencana kerja terkait.
+Menyediakan ringkasan tenaga kerja aktif dan riwayat berdasarkan periode.
+Mencegah penghitungan ganda bila seorang pekerja tercatat pada lebih dari satu pekerjaan dalam periode yang sama; aturan penghitungan perlu disepakati.
+
+#### Alur Manpower Monitoring
+1. Data pekerja dan perusahaan dimasukkan atau diimpor ke master data.
+2. Pemohon mengisi daftar tenaga kerja pada pengajuan permit/rencana kerja.
+3. Setelah permit disetujui, data tenaga kerja masuk ke pemantauan.
+4. HSSE/SPV memilih periode, area, atau perusahaan.
+5. Sistem menampilkan statistik dan daftar detail tenaga kerja.
+
+### 7.3 Permit / Pengajuan Izin Kerja
+Tujuan: mengendalikan pengajuan izin kerja dari pemohon/subkontraktor hingga review HSSE, pengetahuan/persetujuan SPV, pelaksanaan, pemantauan, dan penutupan.
+Jenis permit pada flow sumber mencakup permit kerja umum dan permit khusus, termasuk permit ruang terbatas. Jenis permit lain dapat ditambahkan melalui master data setelah disetujui stakeholder.
+
+#### Alur Permit Umum
+1. Pemohon/subkontraktor login dan membuka menu Permit.
+2. Memilih pengajuan permit baru dan jenis permit.
+3. Mengisi formulir umum: pemohon, perusahaan, lokasi/area, pekerjaan, jadwal, PIC, tenaga kerja, peralatan, dan dokumen pendukung.
+4. Menghubungkan JSA dan HIRA yang relevan atau membuat/melengkapi dokumen tersebut.
+5. Melengkapi persyaratan sesuai jenis pekerjaan.
+6. Sistem memvalidasi kelengkapan dan mengirim pengajuan ke antrean review HSSE.
+7. HSSE meninjau pengajuan. Jika tidak sesuai, status menjadi Perlu Revisi disertai catatan; pemohon memperbaiki dan mengirim ulang.
+8. Jika disetujui HSSE, sistem menyimpan keputusan dan menghasilkan PDF permit.
+9. SPV Area Kerja memberikan status mengetahui atau persetujuan lanjutan sesuai matriks kewenangan.
+10. Permit berstatus Disetujui/Aktif sesuai tanggal berlaku; data masuk ke dashboard, Daily Work Plan, dan Manpower Monitoring.
+11. Pekerjaan dilaksanakan dengan mematuhi persyaratan permit.
+12. Setelah pekerjaan selesai, pemohon/PIC mengajukan penutupan dan HSSE memverifikasi.
+13. Sistem menutup permit dan menyimpan riwayat.
+Catatan: Flow sumber menempatkan review/persetujuan HSSE dan status mengetahui SPV. PRD memisahkan keduanya sebagai tahapan agar peran dan status tidak rancu. Apakah SPV hanya mengetahui atau menjadi approver wajib harus diputuskan.
+
+#### Alur Permit Khusus Ruang Terbatas
+1. Pemohon memilih jenis Permit Ruang Terbatas.
+2. Mengisi formulir permit umum dan informasi ruang terbatas: identitas ruang, akses masuk/keluar, petugas terkait, komunikasi, dan rencana penyelamatan.
+3. Melengkapi persyaratan ruang terbatas sesuai checklist HSSE.
+4. Melakukan pengukuran gas sebelum pekerjaan dan mencatat nilai O2, CO, H2S, serta LEL sebagaimana flow sumber.
+5. Mengirim pengajuan kepada HSSE untuk review.
+6. Jika tidak disetujui, HSSE memberi catatan revisi dan pemohon mengajukan ulang.
+7. Jika disetujui, sistem menyimpan hasil review, menerbitkan PDF, dan mengirim informasi kepada SPV.
+8. Pekerjaan dimulai setelah seluruh prasyarat keselamatan terpenuhi.
+9. Sistem mengirim pengingat pengukuran ulang setiap 2 jam selama pekerjaan aktif; petugas menginput hasil pengukuran.
+10. Jika hasil pengukuran tidak aman, pekerjaan dihentikan, status permit ditahan/suspend, dan HSSE melakukan evaluasi.
+11. Jika pekerjaan selesai dan kondisi dinyatakan aman, permit ditutup dan riwayat pemantauan disimpan.
+Catatan: Batas aman gas, metode pengukuran, pihak yang berwenang menghentikan pekerjaan, dan aturan pengaktifan kembali wajib mengikuti prosedur resmi perusahaan. Sistem tidak boleh menetapkan ambang keselamatan sendiri.
+Status permit yang disarankan: Draft, Diajukan, Dalam Review HSSE, Perlu Revisi, Disetujui HSSE, Menunggu SPV (jika diwajibkan), Aktif, Suspend/Dihentikan, Menunggu Penutupan, Ditutup, Ditolak, Kedaluwarsa.
+PDF hanya dapat diterbitkan setelah persetujuan yang diwajibkan selesai.
+Sistem menyimpan versi pengajuan, catatan revisi, identitas reviewer, waktu keputusan, dan file PDF.
+Permit tidak boleh aktif di luar rentang tanggal/jam berlaku tanpa perpanjangan atau persetujuan ulang.
+Perubahan substansial pada lokasi, ruang lingkup, metode, atau jadwal pekerjaan dapat memerlukan review ulang.
+
+### 7.4 Job Safety Analysis (JSA)
+Tujuan: mendokumentasikan tahapan pekerjaan, bahaya pada setiap tahapan, risiko, dan pengendalian yang diperlukan.
+
+#### Alur JSA
+1. Pengguna berwenang membuka JSA Management dan membuat JSA baru.
+2. Memilih jenis pekerjaan dan area kerja.
+3. Menguraikan tahapan pekerjaan secara berurutan.
+4. Mengidentifikasi bahaya pada setiap tahapan.
+5. Menilai risiko sesuai metode penilaian yang ditetapkan organisasi.
+6. Menentukan tindakan pengendalian untuk setiap bahaya/risiko.
+7. Mengirim JSA kepada HSSE untuk review.
+8. Jika tidak sesuai, HSSE mengembalikan JSA dengan catatan revisi.
+9. Jika sesuai dan disetujui, JSA disimpan sebagai dokumen yang dapat direferensikan permit.
+Satu JSA dapat terdiri dari banyak tahapan pekerjaan.
+Setiap tahapan memiliki daftar bahaya, risiko, dan pengendalian.
+JSA yang sudah digunakan pada permit harus memiliki versi/riwayat agar perubahan tidak mengubah catatan pekerjaan yang telah disetujui.
+JSA yang disetujui dapat dipilih saat pengajuan permit.
+
+### 7.5 HIRA
+Tujuan: mengidentifikasi bahaya, dampak, kemungkinan kejadian, tingkat keparahan, nilai risiko, dan pengendalian.
+
+#### Alur HIRA
+1. Pengguna membuka HIRA Management dan membuat HIRA baru.
+2. Memilih aktivitas atau pekerjaan yang akan dianalisis.
+3. Mengidentifikasi bahaya.
+4. Menentukan dampak/konsekuensi.
+5. Menentukan nilai likelihood dan severity berdasarkan matriks resmi organisasi.
+6. Sistem menghitung risk rating sesuai rumus/matriks yang dikonfigurasi.
+7. Menentukan pengendalian dan menilai risiko residual.
+8. Mengirim HIRA ke HSSE untuk review.
+9. Jika perlu perbaikan, HSSE mengembalikan HIRA untuk revisi.
+10. Jika disetujui, HIRA disimpan dan dapat dihubungkan dengan JSA serta permit.
+Penting: flow sumber menunjukkan penentuan pengendalian dan nilai risiko residual sebelum review/penilaian kesesuaian HSSE. PRD mempertahankan substansinya, tetapi menyarankan agar penilaian risiko awal dan risiko residual disimpan sebagai dua nilai terpisah.
+Matriks likelihood, severity, kategori risiko, dan rumus risk rating harus dapat dikonfigurasi oleh administrator sesuai standar organisasi.
+Sistem tidak boleh mengasumsikan rumus perkalian atau ambang kategori tanpa keputusan resmi.
+Setiap perubahan matriks harus tercatat dan tidak mengubah hasil penilaian historis secara diam-diam.
+
+### 7.6 Inspeksi
+Tujuan: menjalankan pemeriksaan terjadwal/insidental dengan checklist, bukti foto, temuan, prioritas, dan tindakan perbaikan.
+Jenis inspeksi pada dokumen sumber: APAR, kotak P3K, APD, dan alat berat.
+
+#### Alur Inspeksi
+1. Petugas membuka Inspection.
+2. Memilih jenis inspeksi.
+3. Memilih tanggal, area, dan objek yang diperiksa.
+4. Sistem menampilkan checklist sesuai jenis inspeksi.
+5. Petugas melakukan pemeriksaan dan mengisi hasil setiap item.
+6. Petugas menambahkan catatan serta mengunggah foto bukti bila diperlukan.
+7. Petugas mengirim hasil inspeksi.
+8. Sistem menanyakan/menentukan apakah terdapat temuan berdasarkan hasil checklist.
+9. Jika tidak ada temuan, hasil inspeksi disimpan dan masuk rekap.
+10. Jika ada temuan, petugas membuat deskripsi temuan, menentukan prioritas, dan menetapkan PIC serta tenggat corrective action.
+11. PIC mengisi progres dan bukti penyelesaian.
+12. HSSE/verifikator memeriksa hasil perbaikan; jika belum sesuai, tindakan dikembalikan.
+13. Jika sesuai, corrective action ditutup dan hasil masuk rekap inspeksi.
+Checklist dikelola berdasarkan kategori inspeksi dan dapat diperbarui oleh admin/HSSE.
+Hasil item checklist minimal: Sesuai, Tidak Sesuai, Tidak Berlaku.
+Temuan memiliki status: Open, Assigned, In Progress, Submitted for Verification, Rework, Closed.
+Prioritas temuan ditentukan melalui aturan yang disepakati; jangan menyamakan prioritas dengan risk rating tanpa kebijakan.
+Foto, catatan, PIC, tenggat, dan bukti penyelesaian disimpan sebagai histori.
+
+### 7.7 Safety Observation
+Tujuan: menyediakan kanal pelaporan kondisi/perilaku tidak aman atau observasi keselamatan. Flow sumber secara eksplisit menyebutkan pelaporan tanpa login.
+
+#### Alur Safety Observation
+1. Pelapor membuka halaman Safety Observation publik.
+2. Pelapor mengambil atau mengunggah foto temuan.
+3. Pelapor mengisi deskripsi temuan.
+4. Pelapor mengisi lokasi/area temuan.
+5. Pelapor mengirim laporan.
+6. Sistem menyimpan laporan dan menampilkan nomor referensi/kode laporan.
+7. Laporan masuk ke antrean HSSE.
+8. HSSE meninjau, mengklasifikasikan, dan menentukan tindak lanjut.
+9. Jika diperlukan, HSSE membuat temuan/corrective action yang terhubung dengan laporan.
+10. Status tindak lanjut diperbarui hingga selesai.
+Halaman publik hanya dapat membuat laporan; tidak dapat melihat daftar laporan atau data internal.
+Sediakan validasi file, batas ukuran, pembatasan frekuensi pengiriman, dan proteksi spam.
+Sistem sebaiknya menyediakan kode pelacakan agar pelapor dapat menanyakan status tanpa membuka data laporan lain.
+Identitas pelapor dapat dibuat opsional, sesuai kebijakan organisasi.
+Perapian dari flow sumber: proses tidak sebaiknya berhenti langsung setelah HSSE meninjau laporan. Diperlukan status laporan (Baru, Ditinjau, Ditindaklanjuti, Selesai, Tidak Valid) dan opsi tindak lanjut agar laporan dapat dipantau.
+
+### 7.8 Safety Activity
+Tujuan: mengelola program/kegiatan keselamatan dan menyimpan bukti pelaksanaan serta evaluasi.
+
+#### Alur Safety Activity
+1. Petugas membuat program kegiatan.
+2. Memilih jenis kegiatan.
+3. Menentukan jadwal, lokasi, materi, dan penanggung jawab.
+4. Menentukan peserta atau kelompok peserta.
+5. Kegiatan dilaksanakan.
+6. Petugas mencatat kehadiran peserta.
+7. Petugas mengunggah dokumentasi kegiatan.
+8. Petugas mengisi evaluasi kegiatan.
+9. Sistem menyimpan data kegiatan.
+10. Dashboard menampilkan rekap dan statistik kegiatan.
+Jenis kegiatan dapat berupa toolbox meeting, safety induction, training, safety campaign, drill, atau kategori lain yang ditentukan admin.
+Status kegiatan: Draft, Terjadwal, Berlangsung, Selesai, Dibatalkan.
+Data peserta, kehadiran, materi, dokumentasi, dan evaluasi dapat ditelusuri per kegiatan.
+Sistem menyediakan rekap berdasarkan jenis kegiatan, periode, area, dan jumlah peserta.
+
+### 7.9 PPE Management
+Tujuan: mengelola persediaan APD, permintaan kebutuhan, review HSSE, distribusi/pengadaan, penerimaan, serta kondisi APD.
+
+#### Alur PPE Management
+1. Petugas gudang/admin menginput master APD dan saldo persediaan awal.
+2. Sistem mencatat stok masuk, stok keluar, dan saldo berjalan.
+3. Pemohon mengajukan kebutuhan APD beserta jenis, jumlah, alasan, dan penerima.
+4. HSSE meninjau kebutuhan dan kesesuaian APD.
+5. Sistem atau petugas memeriksa ketersediaan stok.
+6. Jika stok tersedia, permintaan diproses untuk distribusi.
+7. Jika stok tidak tersedia atau kurang, permintaan diteruskan sebagai kebutuhan pengadaan.
+8. Setelah barang diterima/didistribusikan, petugas mencatat penerima, jumlah, tanggal, dan bukti serah terima.
+9. Petugas melakukan inspeksi kondisi APD sesuai jadwal/kebutuhan.
+10. Sistem memperbarui inventaris dan riwayat kondisi APD.
+Stok harus dihitung berdasarkan transaksi masuk/keluar, bukan hanya mengubah angka saldo secara manual.
+Permintaan sebagian dapat dipenuhi jika stok tidak mencukupi, dengan sisa kebutuhan tetap tercatat.
+Pengadaan dicatat sebagai status/proses kebutuhan; proses pembelian penuh bukan bagian dari ruang lingkup awal.
+APD rusak/kedaluwarsa/tidak layak harus dapat ditandai dan dikeluarkan dari stok tersedia.
+Riwayat distribusi harus mencatat penerima dan jumlah barang.
+
+## 8. Aturan Bisnis dan Validasi Alur
+
+## 9. Kebutuhan Nonfungsional
+
+## 10. Struktur Data Awal
+Daftar berikut adalah rancangan entitas awal untuk membantu perancangan database MySQL. Nama tabel dapat disesuaikan pada tahap desain teknis.
+Relasi penting: permit dapat mereferensikan JSA dan HIRA; inspeksi dan Safety Observation dapat menghasilkan finding; finding dapat memiliki satu atau lebih corrective action; PPE request memiliki item permintaan dan transaksi distribusi/pengadaan.
+
+## 11. Integrasi dan Notifikasi
+Notifikasi dalam aplikasi untuk pengajuan permit baru, permintaan revisi, keputusan HSSE, status SPV, pengukuran gas berkala, temuan baru, corrective action mendekati tenggat, dan permintaan APD.
+Email/WhatsApp dapat menjadi pengembangan lanjutan setelah provider, biaya, dan aturan pengiriman ditentukan.
+Notifikasi pengukuran gas setiap 2 jam hanya berlaku saat permit ruang terbatas berstatus aktif dan berada dalam rentang pelaksanaan.
+Notifikasi tidak menggantikan tanggung jawab petugas untuk melakukan pengukuran dan menghentikan pekerjaan bila kondisi tidak aman.
+
+## 12. Laporan dan Dashboard
+Filter yang direkomendasikan: rentang tanggal, area, perusahaan/subkontraktor, jenis modul, status, dan PIC. Hak akses menentukan data mana yang boleh dilihat.
+
+## 13. Teknologi dan Arsitektur
+Catatan teknis: phpMyAdmin bukan database engine. Aplikasi Laravel akan terhubung langsung ke MySQL melalui konfigurasi environment (.env); phpMyAdmin hanya alat administrasi database. Versi Laravel dan PHP final ditentukan saat implementasi berdasarkan dukungan hosting/VPS.
+
+### 13.1 Prinsip implementasi
+Gunakan migration dan seeder Laravel sebagai sumber skema database agar struktur dapat direplikasi; phpMyAdmin digunakan untuk inspeksi dan administrasi.
+Pisahkan modul berdasarkan domain dan gunakan service/action class untuk proses bisnis yang kompleks.
+Gunakan Form Request untuk validasi input dan Policy/Gate atau middleware untuk otorisasi.
+Gunakan transaksi database untuk proses yang melibatkan beberapa tabel, khususnya approval permit dan transaksi stok APD.
+Simpan file dengan nama unik dan metadata di database; jangan menyimpan file upload sebagai blob kecuali ada alasan teknis khusus.
+
+## 14. Kriteria Penerimaan
+
+## 15. Prioritas Pengembangan
+Prioritas ini merupakan rekomendasi implementasi. Urutan akhir dapat berubah berdasarkan kebutuhan operasional, kesiapan data, dan keputusan stakeholder.
+
+## 16. Asumsi, Risiko, dan Hal yang Perlu Dikonfirmasi
+
+### 16.1 Asumsi dalam PRD
+Sistem digunakan oleh organisasi dengan beberapa area kerja dan dapat melibatkan subkontraktor.
+HSSE menjadi fungsi utama yang meninjau dokumen dan laporan keselamatan.
+SPV Area Kerja setidaknya menerima informasi permit yang disetujui; apakah perlu approval wajib masih perlu konfirmasi.
+Pengukuran gas ruang terbatas dicatat manual pada versi awal.
+Safety Observation dapat dikirim tanpa login, sesuai flow sumber.
+MySQL menjadi database aplikasi dan phpMyAdmin menjadi alat pengelolaannya.
+
+### 16.2 Hal yang perlu dikonfirmasi sebelum development
+
+## Lampiran A – Ringkasan Koreksi Flow
+Catatan akhir: PRD ini adalah dokumen kebutuhan produk awal, bukan pengganti SOP HSSE, matriks risiko, standar ambang gas, atau matriks kewenangan perusahaan. Semua aturan keselamatan dan persetujuan harus divalidasi oleh pemilik proses sebelum sistem digunakan secara operasional.
+
+### Tabel 1
+| Atribut | Keterangan |
+| --- | --- |
+| Nama Produk | HSSE Management System |
+| Jenis Produk | Web Application |
+| Versi Dokumen | 1.0 – Draft kebutuhan awal |
+| Tanggal | 4 Desember 2026 |
+| Sumber kebutuhan | Flow Alur Proses Kerja Website (RW), 9 halaman |
+| Backend | PHP Laravel |
+| Database | MySQL |
+| Pengelolaan database | phpMyAdmin |
+| Frontend yang direkomendasikan | Laravel Blade, Bootstrap, JavaScript |
+| Status | Draft untuk validasi pemilik proses / stakeholder |
+
+### Tabel 2
+| Versi | Tanggal | Perubahan |
+| --- | --- | --- |
+| 1.0 | 4 Desember 2026 | Penyusunan PRD dari flow awal; perapian alur, peran, aturan bisnis, dan kebutuhan sistem. |
+
+### Tabel 3
+| Indikator | Cara pengukuran yang disarankan |
+| --- | --- |
+| Kelengkapan pengajuan permit | Persentase pengajuan yang memenuhi seluruh field dan lampiran wajib sebelum dikirim. |
+| Waktu proses persetujuan | Durasi dari submit sampai keputusan HSSE/SPV. |
+| Temuan inspeksi terbuka | Jumlah temuan yang belum selesai berdasarkan prioritas dan umur temuan. |
+| Penyelesaian corrective action | Persentase tindakan perbaikan yang selesai sebelum tenggat. |
+| Kelengkapan data kegiatan | Persentase kegiatan yang memiliki peserta, kehadiran, dokumentasi, dan evaluasi. |
+| Akurasi stok APD | Kesesuaian stok sistem dengan hasil pemeriksaan fisik. |
+
+### Tabel 4
+| No. | Modul | Cakupan utama |
+| --- | --- | --- |
+| 1 | Daily Work Plan | Rencana pekerjaan berdasarkan tanggal, area, pekerjaan, dan keterkaitan permit. |
+| 2 | Manpower Monitoring | Pemantauan tenaga kerja berdasarkan data pekerja dan rencana/pekerjaan aktif. |
+| 3 | Permit / Izin Kerja | Pengajuan, pemeriksaan, persetujuan, PDF, pemantauan, dan penutupan izin kerja. |
+| 4 | Job Safety Analysis (JSA) | Uraian tahapan pekerjaan, bahaya, risiko, pengendalian, review, dan keterkaitan permit. |
+| 5 | HIRA | Identifikasi bahaya, dampak, likelihood, severity, risk rating, pengendalian, dan persetujuan. |
+| 6 | Inspeksi | Checklist inspeksi APAR, kotak P3K, APD, dan alat berat; temuan serta corrective action. |
+| 7 | Safety Observation | Pelaporan foto, deskripsi, lokasi, penerimaan laporan, dan review HSSE. |
+| 8 | Safety Activity | Program, jadwal, materi, peserta, kehadiran, dokumentasi, evaluasi, dan statistik. |
+| 9 | PPE Management | Persediaan, pengajuan kebutuhan, review, distribusi/pengadaan, penerimaan, dan inspeksi kondisi APD. |
+
+### Tabel 5
+| Peran | Hak akses utama |
+| --- | --- |
+| Administrator | Mengelola akun, role, master data, konfigurasi modul, kategori, checklist, area, dan seluruh data sesuai kewenangan. |
+| HSSE | Meninjau dan memutuskan permit, JSA, HIRA; mengelola inspeksi/temuan; meninjau Safety Observation; mengelola APD dan laporan HSSE. |
+| SPV Area Kerja | Mengetahui atau memberikan persetujuan sesuai matriks kewenangan; memantau pekerjaan di area tanggung jawab. |
+| Pemohon / Subkontraktor | Mengajukan permit, mengisi data pekerjaan, mengunggah dokumen, melakukan revisi, dan melihat status pengajuan miliknya. |
+| Petugas Inspeksi | Melaksanakan inspeksi, mengisi checklist, mengunggah bukti, dan membuat temuan. |
+| PIC Corrective Action | Menerima penugasan tindakan perbaikan, mengisi progres, mengunggah bukti penyelesaian, dan mengajukan penutupan. |
+| Petugas Gudang / APD | Memperbarui stok, mencatat distribusi, penerima, kondisi APD, dan kebutuhan pengadaan. |
+| Pelapor Safety Observation | Mengirim laporan melalui halaman publik tanpa login; tidak dapat mengakses dashboard atau data laporan lain. |
+
+### Tabel 6
+| ID | Aturan |
+| --- | --- |
+| BR-01 | Semua pengguna internal harus login sebelum mengakses modul internal. |
+| BR-02 | Akses menu dan aksi ditentukan oleh role serta cakupan area bila berlaku. |
+| BR-03 | Pengajuan permit tidak dapat dikirim jika field wajib dan dokumen persyaratan belum lengkap. |
+| BR-04 | Permit tidak dapat berstatus aktif sebelum persetujuan wajib selesai. |
+| BR-05 | Permit ruang terbatas memerlukan pencatatan pengukuran gas sebelum pekerjaan dan pengukuran ulang berkala sesuai prosedur. |
+| BR-06 | Hasil pengukuran yang dinyatakan tidak aman harus memicu penghentian/suspend dan eskalasi ke HSSE. |
+| BR-07 | JSA/HIRA yang digunakan pada permit harus memiliki status yang disetujui/berlaku sesuai aturan organisasi. |
+| BR-08 | Setiap revisi pengajuan dan keputusan reviewer harus tersimpan dalam audit trail. |
+| BR-09 | Temuan inspeksi yang dibuat harus memiliki prioritas, PIC, dan target penyelesaian sebelum dapat ditindaklanjuti. |
+| BR-10 | Corrective action hanya dapat ditutup setelah diverifikasi oleh role yang ditentukan. |
+| BR-11 | Safety Observation publik tidak boleh membuka data laporan lain atau dashboard internal. |
+| BR-12 | Setiap transaksi stok APD harus menghasilkan catatan pergerakan stok. |
+| BR-13 | Data historis yang sudah disetujui/ditutup tidak boleh dihapus permanen oleh pengguna biasa. |
+| BR-14 | Tanggal dan waktu menggunakan zona waktu yang ditetapkan organisasi; rekomendasi awal Asia/Jakarta. |
+
+### Tabel 7
+| Kategori | Kebutuhan |
+| --- | --- |
+| Keamanan | Password di-hash; validasi server-side; proteksi CSRF; pembatasan percobaan login; session aman; otorisasi pada setiap route/action. |
+| Hak akses | Menggunakan role/permission; pembatasan data berdasarkan area/perusahaan bila dibutuhkan. |
+| Audit trail | Mencatat siapa melakukan apa, kapan, data yang berubah, dan keputusan persetujuan. |
+| Kinerja | Halaman daftar menggunakan pagination, filter, pencarian, dan eager loading untuk menghindari query berlebihan. |
+| Responsif | Tampilan dapat digunakan pada desktop, tablet, dan ponsel melalui browser. |
+| Penyimpanan berkas | Validasi tipe dan ukuran file; nama file aman; file privat tidak boleh dapat diakses tanpa otorisasi. |
+| Backup | Backup database dan file secara berkala; prosedur restore perlu diuji. |
+| Ketersediaan | Aplikasi menampilkan pesan kesalahan yang jelas dan tidak membocorkan stack trace pada production. |
+| Maintainability | Struktur kode modular per domain; validasi dan business logic tidak ditumpuk di controller. |
+| Kompatibilitas | Mendukung browser modern seperti Chrome, Edge, dan Firefox versi yang masih didukung. |
+
+### Tabel 8
+| Kelompok | Entitas/tabel yang disarankan | Keterangan |
+| --- | --- | --- |
+| Akun & akses | users, roles, permissions, model_has_roles, role_has_permissions | Akun, role, dan permission. |
+| Master | companies, areas, work_types, workers, equipment, locations | Perusahaan, area, jenis pekerjaan, pekerja, peralatan, lokasi. |
+| Permit | permits, permit_workers, permit_attachments, permit_approvals, permit_gas_readings, permit_revisions | Pengajuan, tenaga kerja, lampiran, persetujuan, hasil gas, revisi. |
+| JSA | jsas, jsa_steps, jsa_hazards, jsa_controls, jsa_approvals | Dokumen JSA dan rincian tiap tahapan. |
+| HIRA | hiras, hira_items, hira_controls, risk_matrices, hira_approvals | Identifikasi bahaya dan penilaian risiko. |
+| Daily Work Plan | daily_work_plans, daily_work_plan_items | Rencana harian dan item pekerjaan. |
+| Inspeksi | inspection_types, inspection_templates, inspection_items, inspections, inspection_results | Master checklist dan hasil inspeksi. |
+| Temuan | findings, corrective_actions, corrective_action_updates | Temuan dan tindak lanjut perbaikan. |
+| Safety Observation | safety_observations, observation_attachments | Laporan publik dan lampiran. |
+| Safety Activity | safety_activities, activity_participants, activity_attendances, activity_documents, activity_evaluations | Program kegiatan, peserta, kehadiran, dokumen, evaluasi. |
+| PPE | ppe_items, ppe_stock_transactions, ppe_requests, ppe_request_items, ppe_distributions, ppe_inspections | Master APD, transaksi stok, permintaan, distribusi, inspeksi. |
+| Sistem | notifications, activity_logs, settings | Notifikasi, audit log, konfigurasi. |
+
+### Tabel 9
+| Dashboard/Laporan | Informasi minimum |
+| --- | --- |
+| Dashboard HSSE | Ringkasan permit berdasarkan status, pekerjaan aktif, temuan terbuka, corrective action terlambat, inspeksi, dan kegiatan. |
+| Daily Work Plan | Rencana pekerjaan per hari, area, PIC, status, dan referensi permit. |
+| Manpower Monitoring | Jumlah tenaga kerja berdasarkan tanggal, area, perusahaan, pekerjaan, dan permit. |
+| Permit | Daftar permit, status, masa berlaku, jenis permit, area, pemohon, reviewer, dan riwayat. |
+| JSA & HIRA | Daftar dokumen, status review, versi, jenis pekerjaan, dan keterkaitan permit. |
+| Inspeksi | Jumlah inspeksi per jenis/periode, hasil, temuan, prioritas, serta status corrective action. |
+| Safety Observation | Jumlah laporan, kategori, lokasi, status review, dan tindak lanjut. |
+| Safety Activity | Jumlah kegiatan, peserta, kehadiran, jenis kegiatan, dan evaluasi. |
+| PPE Management | Saldo stok, stok minimum, permintaan, distribusi, kebutuhan pengadaan, dan kondisi APD. |
+
+### Tabel 10
+| Lapisan | Teknologi / pendekatan |
+| --- | --- |
+| Backend | PHP dengan framework Laravel. |
+| Database | MySQL. |
+| Database administration | phpMyAdmin untuk membuat database, tabel, relasi, menjalankan query, dan backup/restore manual. |
+| Frontend | Laravel Blade, HTML, CSS, Bootstrap, JavaScript. |
+| Authentication | Laravel authentication; role/permission untuk pembatasan akses. |
+| File upload | Laravel filesystem/storage dengan validasi tipe, ukuran, dan akses file. |
+| Scheduler | Laravel Scheduler untuk pengingat pengukuran gas, tenggat corrective action, dan notifikasi terjadwal. |
+| Queue (opsional direkomendasikan) | Laravel Queue untuk proses email/notifikasi dan pekerjaan latar belakang. |
+| Deployment | Hosting/VPS dengan versi PHP, Composer, ekstensi PHP, MySQL, dan konfigurasi yang kompatibel dengan versi Laravel yang dipilih. |
+
+### Tabel 11
+| ID | Kriteria penerimaan |
+| --- | --- |
+| AC-01 | Pengguna dapat login dan hanya melihat menu sesuai role. |
+| AC-02 | Pengajuan permit dapat disimpan sebagai draft, dikirim, direview, direvisi, disetujui, dan ditutup dengan riwayat status. |
+| AC-03 | Permit ruang terbatas menyediakan field O2, CO, H2S, LEL dan histori pengukuran berkala. |
+| AC-04 | Permit yang belum mendapat persetujuan wajib tidak dapat menjadi aktif atau menghasilkan PDF final. |
+| AC-05 | JSA memiliki tahapan pekerjaan, bahaya, risiko, dan pengendalian serta dapat direferensikan permit. |
+| AC-06 | HIRA menghitung risk rating berdasarkan matriks yang dikonfigurasi dan menyimpan risiko residual. |
+| AC-07 | Inspeksi dapat memakai checklist berdasarkan jenis inspeksi dan menghasilkan temuan serta corrective action. |
+| AC-08 | Safety Observation dapat dikirim tanpa login dan laporan masuk ke antrean HSSE. |
+| AC-09 | Safety Activity menyimpan jadwal, peserta, kehadiran, dokumentasi, dan evaluasi. |
+| AC-10 | PPE Management mencatat stok masuk/keluar, permintaan, distribusi, penerima, dan kondisi APD. |
+| AC-11 | Dashboard menampilkan data sesuai hak akses dan filter yang tersedia. |
+| AC-12 | Aktivitas penting dan keputusan persetujuan tercatat dalam audit trail. |
+
+### Tabel 12
+| Prioritas | Fitur | Alasan |
+| --- | --- | --- |
+| P0 – Fondasi | Login, role/permission, master data, audit trail, struktur dashboard | Menjadi dasar seluruh modul. |
+| P1 – Proses inti | Permit, JSA, HIRA, persetujuan, PDF, integrasi Daily Work Plan dan Manpower | Mengendalikan izin dan pekerjaan berisiko. |
+| P1 – Pengendalian lapangan | Inspeksi, temuan, corrective action, Safety Observation | Mendukung pelaporan dan tindak lanjut kondisi keselamatan. |
+| P2 – Program & inventaris | Safety Activity dan PPE Management | Melengkapi pengelolaan aktivitas dan APD. |
+| P2 – Analitik lanjutan | Dashboard statistik, ekspor laporan, notifikasi terjadwal | Meningkatkan monitoring dan efisiensi. |
+
+### Tabel 13
+| No. | Pertanyaan / keputusan | Mengapa penting |
+| --- | --- | --- |
+| 1 | Apakah SPV hanya memberikan status mengetahui atau harus menyetujui permit sebelum aktif? | Menentukan urutan approval dan status permit. |
+| 2 | Apa saja jenis permit selain permit umum dan ruang terbatas? | Menentukan master jenis permit dan checklist persyaratan. |
+| 3 | Siapa yang boleh mengajukan permit: subkontraktor saja, karyawan internal, atau keduanya? | Menentukan role dan hak pengajuan. |
+| 4 | Apakah semua permit wajib melampirkan JSA dan HIRA, atau hanya jenis pekerjaan tertentu? | Menentukan validasi pengajuan. |
+| 5 | Apa matriks likelihood, severity, risk rating, dan batas kategori risiko resmi? | Diperlukan agar hasil HIRA benar dan konsisten. |
+| 6 | Apa ambang aman gas O2, CO, H2S, dan LEL serta prosedur ketika hasil tidak aman? | Sistem tidak boleh membuat ambang keselamatan sendiri. |
+| 7 | Siapa yang menginput hasil pengukuran gas setiap 2 jam dan siapa penerima eskalasi? | Menentukan tanggung jawab dan notifikasi. |
+| 8 | Apakah Daily Work Plan dibuat manual atau otomatis dari permit yang disetujui? | Menentukan sumber data dan sinkronisasi. |
+| 9 | Sumber data tenaga kerja berasal dari input manual, Excel, atau integrasi HR? | Menentukan master pekerja dan proses pembaruan. |
+| 10 | Apakah Safety Observation anonim? Apakah pelapor perlu kode pelacakan? | Menentukan field publik dan mekanisme privasi. |
+| 11 | Siapa yang menetapkan prioritas temuan dan memverifikasi corrective action? | Menentukan alur penugasan dan penutupan. |
+| 12 | Apakah stok APD memakai satuan, ukuran, masa kedaluwarsa, dan nomor batch? | Menentukan struktur inventaris. |
+| 13 | Apakah ada approval anggaran/pembelian untuk pengadaan APD? | Menentukan batas integrasi pengadaan. |
+| 14 | Apakah aplikasi memerlukan ekspor Excel/PDF untuk seluruh modul? | Menentukan kebutuhan laporan. |
+| 15 | Apakah notifikasi cukup di dalam aplikasi atau perlu email/WhatsApp? | Menentukan integrasi eksternal dan biaya. |
+
+### Tabel 14
+| Bagian flow awal | Perapian yang dilakukan dalam PRD |
+| --- | --- |
+| Flow utama menampilkan login, validasi, dashboard, pilih menu, proses, simpan hasil, logout. | Diperjelas menjadi autentikasi, otorisasi berbasis role, proses per modul, audit trail, dan dashboard sesuai hak akses. |
+| Permit menggabungkan pengajuan, review HSSE, status SPV, PDF, dan dashboard. | Dipisahkan menjadi status review HSSE dan status SPV agar kewenangan tidak rancu; keputusan final bergantung konfirmasi stakeholder. |
+| Permit ruang terbatas memuat pengukuran gas dan pengingat 2 jam. | Ditambahkan aturan permit aktif, pencatatan histori, suspend bila tidak aman, evaluasi HSSE, dan penutupan. |
+| JSA dan HIRA digambarkan sebagai alur terpisah lalu terhubung ke e-Permit. | Ditegaskan sebagai dokumen referensi yang memiliki status persetujuan dan versi. |
+| Inspeksi menghasilkan temuan, prioritas, dan corrective action. | Ditambahkan PIC, tenggat, progres, verifikasi, dan status penutupan. |
+| Safety Observation berhenti setelah HSSE meninjau laporan. | Ditambahkan status laporan dan tindak lanjut agar laporan dapat dilacak. |
+| Safety Activity menyimpan kegiatan dan rekap statistik. | Diperjelas field jadwal, peserta, kehadiran, dokumentasi, evaluasi, dan status kegiatan. |
+| PPE Management memeriksa stok lalu distribusi atau pengadaan. | Ditambahkan transaksi stok, pemenuhan sebagian, penerima, inspeksi kondisi, dan riwayat inventaris. |
+
+---
+
+# ADDENDUM VERSI 1.1 — PENYESUAIAN BERDASARKAN FORMULIR HSSE
+
+Tanggal revisi: 4 Desember 2026  
+Teknologi wajib: PHP Laravel + MySQL. phpMyAdmin adalah alat administrasi MySQL, bukan jenis database.  
+Basis dokumen: PRD versi 1.0, Flow Alur Proses Kerja Website (RW), 11 spreadsheet formulir dan 1 PDF prosedur yang diserahkan.
+
+## 17. Tujuan revisi dan prinsip pemetaan dokumen
+
+PRD versi 1.0 tetap menjadi kerangka kebutuhan sembilan modul. Addendum ini memperinci modul Permit dan Inspeksi berdasarkan dokumen formulir operasional. Formulir asli menjadi acuan nama field, checklist, dan peran yang tertulis. Sistem tidak boleh mengarang item checklist, ambang keselamatan, atau kewenangan persetujuan yang tidak dinyatakan dalam dokumen.
+
+Setiap template formulir digital harus menyimpan nomor dokumen, revisi, tanggal berlaku (jika diketahui), bahasa, serta sumber dokumennya. HSSE berwenang mengaktifkan, menonaktifkan, dan memperbarui template setelah validasi dokumen terkendali.
+
+## 18. Inventaris formulir sumber
+
+| Dokumen sumber | Pemakaian dalam sistem | Catatan |
+|---|---|---|
+| HSSE.013.TRD.00 Form Ijin Kerja – bilingual | Permit umum / induk | Berisi data vendor, lokasi, Job Owner, waktu, detail pekerjaan, klasifikasi pekerjaan, APD/fasilitas, deklarasi PIC, approval, dan pemeriksaan penyelesaian. |
+| HSSE.014.TRD.00 Form Ijin Kerja Panas | Permit khusus Hot Work | Form khusus pekerjaan panas; checklist inspeksi dan pascapekerjaan mengikuti lembar sumber. |
+| HSSE.016.TRD.00 Form Ijin Kerja Pengecatan | Permit khusus Painting | Form khusus pengecatan; checklist dan monitoring sesuai isi template. |
+| HSSE.015.TRD.00 Form Ijin Memasuki Ruang Terbatas | Permit khusus Confined Space Entry | Memuat izin terkait, masa berlaku, petugas jaga, penguji gas, alat ukur, pembacaan gas dan pemantauan setiap 2 jam. |
+| HSSE.041.TRD.00 Form Ijin Bekerja Di Ketinggian | Permit khusus Working at Height | Memuat data pekerjaan, pembatasan area bawah, perlengkapan keselamatan, alat bantu/akses dan pemeriksaan. |
+| HSSE.041.TRD.00 Form Ijin Kerja Excavation | Permit khusus Excavation | Memuat area, tanggal, departemen/divisi, penanggung jawab area, supervisor, operator, checklist dan tanda tangan. Nomor dokumen pada file perlu dikonfirmasi karena judul dan isi referensi tidak sepenuhnya seragam. |
+| 005.HSSE-46.TRD Forklift Inspection Form | Inspeksi forklift | Berisi pemeriksaan berkala dan/atau pra-pakai; beberapa sheet menunjukkan format mingguan dan bulanan. |
+| 005.HSSE-47.TRD Crane Inspection Form | Inspeksi crane | Terdapat checklist crane bulanan dan lembar gantry crane berkala. |
+| 005.HSSE-48TRD Exca Inspection Form | Inspeksi excavator dan sheet lain | File memuat sheet Excavator dan sheet Gantry Crane; perlu dipisahkan/ditetapkan template yang benar oleh HSSE. |
+| 005.HSSE-45.TRD Wire Rope Inspection Form | Inspeksi wire rope | Item checklist rinci wajib diambil dan disahkan dari lembar asli sebelum konfigurasi. |
+| 005.HSSE-13.TRD Web Slings Inspection Form | Inspeksi web sling | Item checklist rinci wajib diambil dan disahkan dari lembar asli sebelum konfigurasi. |
+| PM-HSSE.TRD.008 Ijin Kerja, revisi 02, 18/06/2020 | Referensi prosedur izin kerja | Perlu dipastikan apakah revisi ini masih berlaku. |
+
+## 19. Kebutuhan fungsional Permit
+
+### 19.1 Permit umum — HSSE.013.TRD.00
+
+Sistem menyediakan formulir digital dengan kelompok data berikut:
+
+1. Identitas izin: nomor registrasi otomatis, tanggal dan jam penerbitan, nomor/revisi template, status, dan referensi proyek.
+2. Informasi dasar: nama perusahaan/vendor, lokasi pekerjaan, PIC vendor, pengawas lapangan vendor, departemen pengguna, dan Job Owner.
+3. Waktu dan lokasi: detail pekerjaan, lokasi tepat, tanggal mulai dan selesai, jam mulai dan selesai, serta durasi.
+4. Pekerjaan dan sumber daya: deskripsi pekerjaan, daftar pekerja, peralatan yang digunakan, departemen/kontraktor.
+5. Klasifikasi pekerjaan: sistem menyediakan pilihan yang tercantum di formulir sumber, termasuk pekerjaan perpipaan, penggalian, listrik tegangan tinggi, bekerja di ketinggian, modifikasi/manufaktur, pengujian/penyetelan, pekerjaan panas, pengecatan, ruang terbatas, pemutusan/penyambungan suplai daya dari SWGR, akses peralatan, pekerjaan konstruksi, akses area, dan pilihan lainnya dengan keterangan.
+6. APD dan fasilitas keselamatan: helm, pelindung kaki, mata, pernapasan, tangan, wajah, pendengaran, perlindungan jatuh, perlindungan kebakaran (jenis), rambu keselamatan, dan fasilitas lain sesuai pilihan di template.
+7. Pertanyaan keselamatan umum: simpan seluruh pertanyaan Yes/No/N/A sebagaimana tertulis pada formulir, termasuk kondisi area, listrik tegangan tinggi, depressurization, bahan mudah terbakar/kimia/minyak atau bahan bakar, pencegahan kebakaran, risk assessment, JSA/WI dan briefing, harness/lifeline, serta isolasi/lockout. Daftar final dan redaksi pertanyaan harus mengikuti template terkendali.
+8. Pernyataan PIC: konfirmasi induksi K3LH, pemeriksaan izin/peralatan/area, pemahaman lingkup dan perlindungan, kemampuan bekerja aman, serta pembersihan area setelah pekerjaan. Simpan jawaban, nama, tanda tangan, dan tanggal.
+9. Persetujuan: Job Owner dan peran lain yang dinyatakan pada matriks kewenangan. Simpan keputusan, nama, tanda tangan, tanggal/waktu, dan komentar.
+10. Penyelesaian: pemeriksaan pascapekerjaan, konfirmasi kondisi aman dan area kerja bersih, pihak yang memeriksa, dan waktu penutupan.
+
+Formulir menyebut pengajuan maksimal H-1 sebelum pekerjaan dan hanya berlaku untuk satu proyek. Jadikan aturan konfigurasi yang dapat diubah oleh admin HSSE setelah dikonfirmasi, bukan konstanta kode.
+
+### 19.2 Permit khusus
+
+Hot Work — HSSE.014.TRD.00
+- Data pemilik pekerjaan, tanggal, lokasi detail, waktu, peralatan, deskripsi pekerjaan, pekerja, departemen/kontraktor, dan pemeriksa.
+- Checklist keselamatan harus direplikasi dari form sumber, termasuk item pencegahan kebakaran dan pemeriksaan pascapekerjaan yang benar-benar tercantum pada lembar tersebut.
+- Sistem menyediakan pencatatan fire watch dan waktu pemeriksaan akhir jika diwajibkan oleh prosedur yang berlaku. Durasi dan kewajiban pastinya harus dikonfirmasi HSSE; jangan mengunci angka yang belum disahkan.
+
+Painting — HSSE.016.TRD.00
+- Data pemilik pekerjaan, tanggal, lokasi detail, waktu, peralatan, deskripsi, pekerja, departemen/kontraktor, dan nama pemeriksa.
+- Checklist pengecatan dan pemeriksaan lingkungan kerja mengikuti seluruh item pada formulir sumber.
+- Bila prosedur mengharuskan pengujian/monitoring gas atau pengendalian ventilasi, simpan hasil, waktu, petugas, alat ukur, dan tindak lanjut berdasarkan aturan yang disahkan HSSE.
+
+Confined Space Entry — HSSE.015.TRD.00
+- Nomor permit terkait, tanggal/waktu pembuatan dan kedaluwarsa, pemilik pekerjaan, detail pekerjaan, petugas jaga/standby attendant, penguji gas, dan identitas instrumen (model/tipe, serial/unit, tanggal sertifikasi).
+- Catat pengukuran awal: waktu, O2 (%), LEL (%), CO (ppm), H2S (ppm), nama dan tanda tangan pemeriksa.
+- Catat pemantauan atmosfer berkala, dengan interval 2 jam sebagaimana tertulis pada formulir. Setiap pembacaan menyimpan waktu, nilai, petugas, dan status tindak lanjut.
+- Catat isolasi sumber energi/material, ventilasi, pekerja yang masuk, perlengkapan dan kontrol lain sesuai checklist pada lembar asli.
+- Form menyebut pemantauan kontinu setiap 2 jam. Sistem memberi pengingat sesuai interval konfigurasi dan menandai keterlambatan pencatatan.
+- Nilai ambang gas tidak boleh ditetapkan hanya berdasarkan asumsi pengembang. Nilai batas, tindakan saat hasil tidak aman, dan kewenangan menghentikan pekerjaan harus disahkan HSSE sebelum validasi otomatis diaktifkan.
+
+Working at Height — HSSE.041.TRD.00
+- Data pelaksana internal/kontraktor, jenis dan nama pekerjaan, peralatan, lokasi, penanggung jawab, pekerja, dan durasi mulai-selesai.
+- Checklist memastikan area di bawah pekerjaan dibatasi dan dilengkapi pengamanan; periksa perlengkapan seperti safety shoes, full body harness, lifeline, helmet, safety net, dan perlengkapan lain yang tercantum pada formulir.
+- Checklist alat bantu kerja mengikuti sumber, termasuk komponen scaffolding, tangga, platform, toe board, guard rail, dan pengaman terkait apabila tercantum.
+- Hubungkan permit khusus ini ke permit umum dan permit lain yang diwajibkan.
+
+Excavation — HSSE.041.TRD.00 (judul file)
+- Data area kerja, tanggal mulai/selesai, departemen/divisi, penanggung jawab area, supervisor pekerjaan, dan operator.
+- Checklist yang terlihat pada file: validitas SIO operator; pemeriksaan potensi bahaya area galian; pemeriksaan alat berat; rambu peringatan; briefing bahaya kepada pekerja; APD; dan keamanan akses menuju area kerja.
+- Simpan jawaban Yes/No, keterangan, dan persetujuan pihak yang tertulis pada form: pelaksana, supervisor pekerjaan, SHE, dan Manager.
+- Konfirmasi nomor dokumen resmi, karena penamaan file, judul, dan referensi dokumen pada spreadsheet perlu diselaraskan.
+
+## 20. Hubungan permit dan alur persetujuan
+
+Satu permit umum dapat memiliki satu atau beberapa permit khusus. Contoh: pekerjaan panas di ruang terbatas dapat memerlukan permit umum, Hot Work, dan Confined Space sekaligus. Relasi ini harus eksplisit melalui tabel penghubung dan status masing-masing permit.
+
+- Sistem memvalidasi bahwa seluruh permit khusus yang diwajibkan oleh klasifikasi pekerjaan sudah dibuat dan disetujui sebelum pekerjaan berstatus aktif.
+- Status pekerjaan tidak boleh melampaui masa berlaku permit yang paling cepat kedaluwarsa.
+- Perpanjangan dibuat sebagai transaksi tersendiri: alasan, waktu permintaan, pemohon, pemeriksa/approver, keputusan, dan masa berlaku baru. Pengguna tidak boleh mengubah tanggal izin aktif tanpa jejak.
+- Tahapan umum yang dapat dikonfigurasi: pemohon → deklarasi PIC → Job Owner → HSSE → Area Owner/Supervisor/departemen terkait → pelaksanaan → pemeriksaan pascapekerjaan → penutupan.
+- Urutan dan kewajiban approver berbeda menurut jenis form. Sistem harus mendukung matriks approval per template; jangan memaksakan satu rantai approval ke seluruh permit.
+- Jawaban “No” pada checklist wajib memblokir persetujuan final, kecuali HSSE memiliki mekanisme pengecualian formal dengan alasan, approver, dan jejak audit. Pilihan N/A hanya tersedia pada item yang memperbolehkannya.
+- Tanda tangan digital pada tahap awal dapat berupa persetujuan melalui akun terautentikasi dengan identitas, peran, waktu, keputusan, dan catatan. Penerimaan tanda tangan elektronik secara formal perlu keputusan organisasi.
+
+## 21. Validitas dan parameter keselamatan
+
+Informasi berikut berasal dari dokumen sumber atau merupakan aturan yang perlu dikonfirmasi; bukan standar universal:
+
+| Parameter | Informasi sumber / rancangan | Tindakan implementasi |
+|---|---|---|
+| Permit umum | Pengajuan maksimal H-1; satu proyek | Jadikan konfigurasi setelah dikonfirmasi pemilik prosedur. |
+| Ruang terbatas | Form menyebut pemantauan atmosfer setiap 2 jam | Pengingat dan log berkala; prosedur penghentian saat tidak aman harus disahkan. |
+| Bekerja di ketinggian | Prosedur PM-HSSE/TRD/008 menyebut potensi jatuh pada perbedaan ketinggian di atas 1,8 meter | Simpan sebagai referensi prosedur; pastikan prosedur masih berlaku sebelum dijadikan validasi. |
+| Durasi permit khusus | Perlu dicocokkan antara form dan prosedur | Jangan mengunci satu shift/8 jam tanpa konfirmasi tertulis. |
+| Ambang gas | Angka pada dokumen perlu diverifikasi terhadap prosedur dan persetujuan HSSE | Admin HSSE mengelola nilai batas dan versi; semua perubahan diaudit. |
+
+## 22. Kebutuhan fungsional Inspeksi Peralatan
+
+Modul inspeksi menggunakan template checklist yang dapat dikonfigurasi, bukan checklist statis yang ditanam di kode. Setiap inspeksi menyimpan aset, tanggal/periode, operator, nomor dan masa berlaku SIO jika relevan, pemeriksa, approver/yang mengetahui, hasil setiap item, catatan, bukti foto, dan tindak lanjut.
+
+Forklift — 005.HSSE-46.TRD
+- Data: tanggal/bulan, departemen, tipe dan nomor forklift, kapasitas, operator, SIO dan masa berlaku, HM/KM, serta pemeriksa/approver/yang mengetahui.
+- Sheet sumber menunjukkan item seperti ban, mast, roller, rantai, carriage, backrest, fork, tempat duduk dan seat belt, klakson, back-up alarm, flashing light, serta item lain pada checklist lengkap.
+- Mendukung inspeksi berkala mingguan/bulanan sesuai template yang dipilih HSSE dan pemeriksaan pra-pakai jika template tersebut disahkan.
+
+Crane — 005.HSSE-47.TRD
+- Data: tanggal/bulan, departemen, tipe/nomor crane atau gantry crane, kapasitas, operator, SIO/masa berlaku, pemeriksa, approver, dan pihak yang mengetahui.
+- Item yang terlihat pada sheet crane meliputi motor penggerak, brake motor, hook, tangga, rel traveling, girder, roda traveling, hoist, wire rope, safety latch, dan item lain sesuai checklist lengkap.
+- Periode inspeksi harus mengikuti template sumber yang telah dipastikan benar.
+
+Excavator — 005.HSSE-48TRD
+- Data: tanggal, departemen, tipe excavator, serial number, operator, SIO/masa berlaku, pemeriksa, approver, dan pihak yang mengetahui.
+- Item yang terlihat: penutup mesin/bagian berputar dan kebocoran; track frame; crawler belt; boom dan arm; silinder hidrolik/selang; bucket/cutter pin; gigi; kaca spion; head/tail light dan indikator; kaca/pelindung angin; wiper; serta item lanjutan pada checklist lengkap.
+- File juga memiliki sheet berjudul Gantry Crane. HSSE harus menentukan apakah sheet itu memang bagian dari file yang sama atau salah penempatan sebelum dipublikasikan sebagai template.
+
+Wire Rope — 005.HSSE-45.TRD dan Web Sling — 005.HSSE-13.TRD
+- Sistem menyediakan kategori inspeksi dan riwayat aset masing-masing.
+- Item pemeriksaan rinci belum dituliskan di PRD ini karena perlu diverifikasi langsung dari seluruh baris checklist spreadsheet dan disetujui HSSE. Jangan mengisi checklist dengan asumsi.
+
+Aturan hasil inspeksi
+- Setiap item menyimpan hasil sesuai pilihan yang disediakan template, misalnya Y/N/NA atau Yes/No. Jangan memaksakan pilihan yang tidak tersedia pada form terkait.
+- Hasil tidak memenuhi syarat dapat menghasilkan temuan dan corrective action dengan PIC, tenggat, bukti perbaikan, verifikasi, dan status penutupan.
+- Simpan histori inspeksi per aset agar tren kondisi dapat ditelusuri.
+- Pengingat masa berlaku SIO dan jadwal inspeksi dapat dibuat setelah interval dan penerima notifikasi disahkan.
+
+## 23. Struktur data tambahan yang disarankan
+
+Tambahkan atau perluas entitas berikut pada rancangan database versi 1.0:
+
+- permit_types, permit_form_templates, permit_form_sections, permit_form_fields
+- permit_form_submissions, permit_checklist_templates, permit_checklist_items, permit_checklist_answers
+- permit_related_permits, permit_approvals, permit_signatures, permit_extensions
+- permit_monitoring_logs, permit_gas_readings, permit_attachments
+- inspection_assets, inspection_templates, inspection_template_items, inspection_schedules
+- inspections, inspection_item_results, inspection_attachments
+- worker_certifications, equipment_operator_assignments
+
+Gunakan pendekatan relasional untuk data inti seperti nomor permit, tanggal, pemohon, lokasi, status, approval, aset, dan hasil inspeksi. Variasi field antartemplate dapat dikelola melalui definisi field dan submission yang terstruktur. Hindari satu kolom JSON raksasa sebagai satu-satunya penyimpanan seluruh data formulir karena akan menyulitkan validasi, pencarian, pelaporan, dan audit.
+
+## 24. Kriteria penerimaan tambahan
+
+| ID | Kriteria |
+|---|---|
+| AC-13 | Permit umum memuat field utama dan deklarasi/approval yang sesuai dengan HSSE.013.TRD.00. |
+| AC-14 | Sistem menyediakan template khusus Hot Work, Painting, Confined Space, Working at Height, dan Excavation. |
+| AC-15 | Satu pekerjaan dapat menghubungkan beberapa permit; pekerjaan tidak aktif bila permit wajib belum lengkap/disetujui. |
+| AC-16 | Setiap keputusan approval menyimpan pengguna, peran, waktu, keputusan, dan komentar. |
+| AC-17 | Masa berlaku dan perpanjangan permit tercatat serta tidak dapat diubah tanpa audit trail. |
+| AC-18 | Confined Space menyimpan pembacaan gas awal dan log berkala sesuai interval yang disahkan. |
+| AC-19 | Painting menyimpan checklist dan pengukuran/monitoring tambahan bila diwajibkan template yang disahkan. |
+| AC-20 | Hot Work menyimpan checklist dan pencatatan fire watch/pemeriksaan akhir jika diwajibkan. |
+| AC-21 | Working at Height dan Excavation menyimpan checklist, pihak pemeriksa, serta approval sesuai formulirnya. |
+| AC-22 | Sistem menyediakan template inspeksi forklift, crane, excavator, wire rope, dan web sling. |
+| AC-23 | Setiap inspeksi menyimpan hasil per item, keterangan, bukti, dan histori per aset. |
+| AC-24 | Sistem dapat memberi pengingat jadwal inspeksi dan masa berlaku SIO setelah aturan notifikasi ditetapkan. |
+
+## 25. Hal yang wajib dikonfirmasi sebelum implementasi final
+
+1. Apakah PM-HSSE/TRD/008 revisi 02 tanggal 18/06/2020 masih merupakan prosedur izin kerja yang berlaku?
+2. Konfirmasi nomor dokumen, revisi, judul, dan status terkendali semua formulir, terutama Excavation dan file 005.HSSE-48TRD yang memiliki sheet Gantry Crane.
+3. Matriks approval final untuk Job Owner, HSSE Officer, Area Owner, Supervisor, SHE, Manager, dan departemen terkait pada tiap jenis permit.
+4. Apakah persetujuan melalui akun (digital approval) diterima atau hasil akhir tetap harus dicetak dan ditandatangani basah?
+5. Aturan masa berlaku permit umum dan khusus, H-1, satu proyek, satu lokasi, satu shift, serta mekanisme perpanjangan.
+6. Ambang aman O2, LEL, CO, H2S, tindakan saat hasil tidak aman, dan pihak yang berwenang menghentikan pekerjaan.
+7. Isi lengkap checklist Hot Work, Painting, Working at Height, Confined Space, Forklift, Crane, Excavator, Wire Rope, dan Web Sling harus disahkan sebagai template digital.
+8. Frekuensi inspeksi tiap alat dan definisi inspeksi pra-pakai, mingguan, bulanan, atau triwulanan.
+9. Apakah APAR, P3K, dan inspeksi APD benar-benar masuk ruang lingkup implementasi awal serta formulir acuannya.
+10. Apakah keluaran permit harus bilingual dan seberapa dekat tata letak PDF digital harus mengikuti formulir asli.
+
+## 26. Catatan batasan dan kendali perubahan
+
+- Dokumen yang diserahkan menunjukkan variasi nomor, judul, sheet, dan periode inspeksi. Tim implementasi tidak boleh memilih salah satu versi secara sepihak.
+- Angka keselamatan dan interval operasional harus disahkan HSSE. Pengembang hanya menerapkan parameter yang telah disetujui.
+- Perubahan template harus memiliki nomor revisi, tanggal berlaku, pembuat, pemeriksa, approver, dan histori. Permit lama harus tetap merujuk pada versi template yang digunakan saat diterbitkan.
+- Sebelum go-live, lakukan UAT dengan HSSE dan pemilik pekerjaan menggunakan salinan formulir terkendali.
+
+---
+
+Akhir dokumen — PRD HSSE Management System versi 1.1
