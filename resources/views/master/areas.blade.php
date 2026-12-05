@@ -42,7 +42,7 @@
             <table class="table hsse-table hsse-table-stack mb-0">
                 <thead><tr><th>Kode</th><th>Nama Area</th><th>SPV Area</th><th>Lokasi</th></tr></thead>
                 <tbody>
-                    @foreach($areas as $area)
+                    @forelse($areas as $area)
                     <tr>
                         <td data-label="Kode" class="font-mono fw-semibold">{{ $area->code }}</td>
                         <td data-label="Nama Area">{{ $area->name }}</td>
@@ -53,7 +53,9 @@
                             @endforeach
                         </td>
                     </tr>
-                    @endforeach
+                    @empty
+                    <tr><td colspan="4" class="p-0"><x-empty-state icon="bi-geo-alt" title="Belum ada area kerja" description="Tambahkan area dan lokasi detail agar pelaporan serta inspeksi dapat ditargetkan." /></td></tr>
+                    @endforelse
                 </tbody>
             </table>
             @if($areas->hasPages())<div class="hsse-card-body border-top">{{ $areas->links() }}</div>@endif

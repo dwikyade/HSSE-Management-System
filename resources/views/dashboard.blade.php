@@ -207,9 +207,11 @@
             </div>
             <div class="hsse-card-body">
                 @if(count($caStats) > 0)
-                    <canvas id="caChart" height="190"></canvas>
+                    <div style="position: relative; height: 220px;">
+                        <canvas id="caChart" aria-label="Grafik Status Tindakan Korektif" role="img"></canvas>
+                    </div>
                 @else
-                    <div class="text-center text-muted small py-4">Belum ada data tindakan korektif.</div>
+                    <div class="text-center text-muted small py-5">Belum ada data tindakan korektif.</div>
                 @endif
             </div>
         </div>
@@ -222,9 +224,11 @@
             </div>
             <div class="hsse-card-body">
                 @if(count($inspectionStats) > 0)
-                    <canvas id="inspectionChart" height="190"></canvas>
+                    <div style="position: relative; height: 220px;">
+                        <canvas id="inspectionChart" aria-label="Grafik Kepatuhan Hasil Inspeksi" role="img"></canvas>
+                    </div>
                 @else
-                    <div class="text-center text-muted small py-4">Belum ada data inspeksi pada periode ini.</div>
+                    <div class="text-center text-muted small py-5">Belum ada data inspeksi pada periode ini.</div>
                 @endif
             </div>
         </div>
@@ -307,44 +311,78 @@
 
 @push('scripts')
 <script>
-const caData = @json($caStats);
-if (document.getElementById('caChart') && Object.keys(caData).length > 0) {
-    new Chart(document.getElementById('caChart'), {
-        type: 'bar',
-        data: {
-            labels: Object.keys(caData),
-            datasets: [{
-                label: 'Jumlah Tindakan',
-                data: Object.values(caData),
-                backgroundColor: '#1D4ED8',
-                borderRadius: 4,
-            }]
-        },
-        options: {
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
-        }
-    });
-}
+document.addEventListener('DOMContentLoaded', () => {
+    if (typeof Chart === 'undefined') return;
 
-const inspData = @json($inspectionStats);
-if (document.getElementById('inspectionChart') && Object.keys(inspData).length > 0) {
-    new Chart(document.getElementById('inspectionChart'), {
-        type: 'bar',
-        data: {
-            labels: Object.keys(inspData),
-            datasets: [{
-                label: 'Jumlah Inspeksi',
-                data: Object.values(inspData),
-                backgroundColor: Object.keys(inspData).map(k => k === 'Layak' ? '#15803D' : (k === 'Tidak Layak' ? '#DC2626' : '#D97706')),
-                borderRadius: 4,
-            }]
-        },
-        options: {
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
-        }
-    });
-}
+    const caData = @json($caStats);
+    const caCanvas = document.getElementById('caChart');
+    if (caCanvas && Object.keys(caData).length > 0) {
+        const caLabelMap = {
+            'Assigned': 'Ditugaskan',
+            'In Progress': 'Dikerjakan',
+            'Submitted for Verification': 'Verifikasi',
+            'Rework': 'Perbaikan Ulang',
+            'Closed': 'Selesai',
+            'Open': 'Terbuka',
+        };
+        const caColorMap = {
+            'Assigned': '#1D4ED8',
+            'In Progress': '#2563EB',
+            'Submitted for Verification': '#D97706',
+            'Rework': '#DC2626',
+            'Closed': '#15803D',
+            'Open': '#64748B',
+        };
+        const keys = Object.keys(caData);
+        new Chart(caCanvas, {
+            type: 'bar',
+            data: {
+                labels: keys.map(k => caLabelMap[k] || k),
+                datasets: [{
+                    label: 'Jumlah Tindakan',
+                    data: Object.values(caData),
+                    backgroundColor: keys.map(k => caColorMap[k] || '#1D4ED8'),
+                    borderRadius: 4,
+                    maxBarThickness: 42,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, suggestedMax: 4, ticks: { stepSize: 1, precision: 0 } }
+                }
+            }
+        });
+    }
+
+    const inspData = @json($inspectionStats);
+    const inspCanvas = document.getElementById('inspectionChart');
+    if (inspCanvas && Object.keys(inspData).length > 0) {
+        const inspKeys = Object.keys(inspData);
+        new Chart(inspCanvas, {
+            type: 'bar',
+            data: {
+                labels: inspKeys.map(k => k === 'Layak dengan Catatan' ? 'Layak (Catatan)' : k),
+                datasets: [{
+                    label: 'Jumlah Inspeksi',
+                    data: Object.values(inspData),
+                    backgroundColor: inspKeys.map(k => k === 'Layak' ? '#15803D' : (k === 'Tidak Layak' ? '#DC2626' : '#D97706')),
+                    borderRadius: 4,
+                    maxBarThickness: 48,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, suggestedMax: 4, ticks: { stepSize: 1, precision: 0 } }
+                }
+            }
+        });
+    }
+});
 </script>
 @endpush

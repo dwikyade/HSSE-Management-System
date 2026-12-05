@@ -39,7 +39,7 @@
             <table class="table hsse-table hsse-table-stack mb-0">
                 <thead><tr><th>Kode</th><th>Nama</th><th>Tipe</th><th>PIC</th><th>Status</th></tr></thead>
                 <tbody>
-                    @foreach($companies as $c)
+                    @forelse($companies as $c)
                     <tr>
                         <td data-label="Kode" class="font-mono fw-semibold">{{ $c->code }}</td>
                         <td data-label="Nama">{{ $c->name }}</td>
@@ -47,7 +47,9 @@
                         <td data-label="PIC">{{ $c->pic_name }} ({{ $c->pic_phone }})</td>
                         <td data-label="Status"><x-status-badge :status="$c->is_active ? 'Aktif' : 'Dibatalkan'" /></td>
                     </tr>
-                    @endforeach
+                    @empty
+                    <tr><td colspan="5" class="p-0"><x-empty-state icon="bi-building" title="Belum ada perusahaan" description="Tambahkan perusahaan internal atau subkontraktor untuk memulai." /></td></tr>
+                    @endforelse
                 </tbody>
             </table>
             @if($companies->hasPages())<div class="hsse-card-body border-top">{{ $companies->links() }}</div>@endif

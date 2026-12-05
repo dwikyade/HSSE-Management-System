@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lacak Safety Observation - HSSE</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -27,8 +29,11 @@
     @endif
 
     <div class="hsse-card">
-        <div class="hsse-card-header d-flex justify-content-between align-items-center">
-            <h1 class="h5 fw-bold mb-0">Lacak Status Laporan</h1>
+        <div class="hsse-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <img src="{{ asset('images/hsse-logo.png') }}" alt="Logo HSSE" class="rounded-2 bg-white border p-1" style="width: 36px; height: 36px; object-fit: contain;">
+                <h1 class="h5 fw-bold mb-0">Lacak Status Laporan</h1>
+            </div>
             <a href="{{ route('public.observation.create') }}" class="btn btn-primary">
                 <i class="bi bi-plus-lg" aria-hidden="true"></i> Buat Laporan
             </a>

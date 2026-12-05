@@ -28,7 +28,7 @@
     <table class="table hsse-table hsse-table-stack mb-0">
         <thead><tr><th>#</th><th>Aktivitas</th><th>Bahaya &amp; Dampak</th><th>Risiko Awal</th><th>Pengendalian</th><th>Risiko Residual</th></tr></thead>
         <tbody>
-            @foreach($hira->items as $item)
+            @forelse($hira->items as $item)
             <tr>
                 <td data-label="#">{{ $item->sort_order }}</td>
                 <td data-label="Aktivitas" class="fw-semibold">{{ $item->activity }}</td>
@@ -37,7 +37,9 @@
                 <td data-label="Pengendalian">@foreach($item->controls as $c)<div><span class="hsse-badge hsse-badge-info">{{ strtoupper($c->control_type) }}</span> {{ $c->description }}</div>@endforeach</td>
                 <td data-label="Risiko Residual" class="tabular-nums">{{ $item->residual_likelihood }}×{{ $item->residual_severity }} = <strong>{{ $item->residual_risk_score }}</strong> <div class="mt-1"><x-status-badge :status="$item->residual_risk_level" /></div></td>
             </tr>
-            @endforeach
+            @empty
+            <tr><td colspan="6" class="p-0"><x-empty-state icon="bi-exclamation-triangle" title="Belum ada baris risiko" description="Identifikasi bahaya, penilaian risiko awal, dan risiko residual akan tampil di sini." /></td></tr>
+            @endforelse
         </tbody>
     </table>
 </div>

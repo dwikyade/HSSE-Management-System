@@ -26,7 +26,7 @@
     <table class="table hsse-table hsse-table-stack mb-0">
         <thead><tr><th>No</th><th>Tahapan Pekerjaan</th><th>Bahaya &amp; Risiko</th><th>Tindakan Pengendalian</th></tr></thead>
         <tbody>
-            @foreach($jsa->steps as $step)
+            @forelse($jsa->steps as $step)
             <tr>
                 <td data-label="No" class="tabular-nums">{{ $step->step_number }}</td>
                 <td data-label="Tahapan" class="fw-semibold">{{ $step->step_description }}</td>
@@ -43,7 +43,9 @@
                     @endforeach
                 </td>
             </tr>
-            @endforeach
+            @empty
+            <tr><td colspan="4" class="p-0"><x-empty-state icon="bi-list-task" title="Belum ada tahapan pekerjaan" description="Tahapan, bahaya, dan tindakan pengendalian akan tampil di sini." /></td></tr>
+            @endforelse
         </tbody>
     </table>
 </div>

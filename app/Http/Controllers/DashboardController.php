@@ -95,6 +95,7 @@ class DashboardController extends Controller
 
         $overdueCas = CorrectiveAction::with(['finding', 'pic'])
             ->where('status', '!=', 'Closed')
+            ->when($areaId, fn ($q) => $q->whereHas('finding', fn ($fq) => $fq->where('area_id', $areaId)))
             ->whereDate('due_date', '<=', now()->addDays(2)->toDateString())
             ->orderBy('due_date')
             ->take(5)
@@ -114,17 +115,37 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-        $caStats = CorrectiveAction::select('status', DB::raw('count(*) as total'))
+        $rawCaStats = CorrectiveAction::query()
+            ->when($areaId, fn ($q) => $q->whereHas('finding', fn ($fq) => $fq->where('area_id', $areaId)))
+            ->select('status', DB::raw('count(*) as total'))
             ->groupBy('status')
             ->pluck('total', 'status')
             ->toArray();
 
-        $inspectionStats = Inspection::whereBetween('inspection_date', [$dateFrom, $dateTo])
+        $caStats = array_sum($rawCaStats) > 0
+            ? array_merge([
+                'Assigned' => 0,
+                'In Progress' => 0,
+                'Submitted for Verification' => 0,
+                'Rework' => 0,
+                'Closed' => 0,
+            ], $rawCaStats)
+            : [];
+
+        $rawInspStats = Inspection::whereBetween('inspection_date', [$dateFrom, $dateTo])
             ->when($areaId, fn ($q) => $q->where('area_id', $areaId))
             ->select('overall_result', DB::raw('count(*) as total'))
             ->groupBy('overall_result')
             ->pluck('total', 'overall_result')
             ->toArray();
+
+        $inspectionStats = array_sum($rawInspStats) > 0
+            ? array_merge([
+                'Layak' => 0,
+                'Layak dengan Catatan' => 0,
+                'Tidak Layak' => 0,
+            ], $rawInspStats)
+            : [];
 
         return view('dashboard', compact(
             'permitStats',

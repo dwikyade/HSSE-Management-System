@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'HSSE Management System')</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -14,14 +16,13 @@
     @stack('styles')
 </head>
 <body>
+<a href="#mainContent" class="hsse-skip-link">Lewati ke konten utama</a>
 <div class="d-flex">
     @auth
     <aside class="hsse-sidebar d-flex flex-column" id="appSidebar" aria-label="Navigasi Utama">
         <div class="hsse-sidebar-brand d-flex align-items-center justify-content-between">
             <a href="{{ route('dashboard') }}" class="d-flex align-items-center gap-2 text-decoration-none text-white">
-                <span class="d-inline-flex align-items-center justify-content-center rounded-2 bg-warning text-dark" style="width: 36px; height: 36px;">
-                    <i class="bi bi-shield-check fs-5" aria-hidden="true"></i>
-                </span>
+                <img src="{{ asset('images/hsse-logo.png') }}" alt="Logo HSSE" class="rounded-2 bg-white p-1" style="width: 38px; height: 38px; object-fit: contain;">
                 <div>
                     <div class="fw-bold lh-1">HSSE System</div>
                     <small class="text-secondary" style="font-size: 11px;">Operasional &amp; K3LH</small>
@@ -32,7 +33,7 @@
             </button>
         </div>
 
-        <nav class="flex-grow-1 overflow-auto py-2">
+        <nav class="flex-grow-1 hsse-sidebar-nav py-2">
             <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                 <i class="bi bi-speedometer2" aria-hidden="true"></i> <span>Dashboard</span>
             </a>
@@ -139,7 +140,7 @@
     <div class="hsse-sidebar-backdrop" onclick="document.getElementById('appSidebar').classList.remove('show')"></div>
     @endauth
 
-    <div class="flex-grow-1 d-flex flex-column min-vh-100">
+    <div class="flex-grow-1 d-flex flex-column min-vh-100 hsse-main-shell">
         @auth
         <header class="hsse-topbar d-flex justify-content-between align-items-center gap-2">
             <div class="d-flex align-items-center gap-2">
@@ -205,7 +206,7 @@
         </header>
         @endauth
 
-        <main class="p-3 p-md-4 flex-grow-1">
+        <main id="mainContent" tabindex="-1" class="p-3 p-md-4 flex-grow-1">
             @yield('breadcrumbs')
             <x-alert-flash />
             @yield('content')
@@ -250,7 +251,7 @@
 
 <x-confirm-modal />
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{{ asset('js/chart.umd.min.js') }}"></script>
 <script src="{{ asset('js/hsse-ui.js') }}"></script>
 @stack('scripts')
 </body>

@@ -41,7 +41,7 @@
             <table class="table hsse-table hsse-table-stack mb-0">
                 <thead><tr><th>Kode</th><th>Nama</th><th>Kategori</th><th>Serial / Kapasitas</th><th>Status</th></tr></thead>
                 <tbody>
-                    @foreach($equipment as $eq)
+                    @forelse($equipment as $eq)
                     <tr>
                         <td data-label="Kode" class="font-mono fw-semibold">{{ $eq->code }}</td>
                         <td data-label="Nama">{{ $eq->name }}<div class="small text-muted">{{ $eq->brand_model }}</div></td>
@@ -49,7 +49,9 @@
                         <td data-label="Serial">{{ $eq->serial_number ?? '-' }} / {{ $eq->capacity ?? '-' }}</td>
                         <td data-label="Status"><x-status-badge :status="$eq->status === 'available' ? 'Aktif' : ($eq->status === 'maintenance' ? 'Perlu Revisi' : 'Draft')" /> <span class="small ms-1">({{ $eq->status }})</span></td>
                     </tr>
-                    @endforeach
+                    @empty
+                    <tr><td colspan="5" class="p-0"><x-empty-state icon="bi-truck" title="Belum ada peralatan" description="Daftarkan alat berat, lifting gear, atau gas detector untuk diinspeksi." /></td></tr>
+                    @endforelse
                 </tbody>
             </table>
             @if($equipment->hasPages())<div class="hsse-card-body border-top">{{ $equipment->links() }}</div>@endif

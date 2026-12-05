@@ -14,9 +14,21 @@
 </head>
 <body>
     <div class="header">
-        <div class="title">SURAT IZIN KERJA (PERMIT TO WORK)</div>
-        <div>Nomor: <strong>{{ $permit->permit_number }}</strong> | Jenis: {{ $permit->permitType->name }} | Template: {{ $permit->template->document_number ?? '-' }}</div>
-        <div>Status: <strong>{{ $permit->status }}</strong></div>
+        <table style="border: none; margin-bottom: 0;">
+            <tr>
+                <td style="border: none; width: 52px; vertical-align: middle;">
+                    @if(file_exists(public_path('images/hsse-logo.png')))
+                        <img src="{{ public_path('images/hsse-logo.png') }}" alt="Logo HSSE" style="width: 44px; height: 44px;">
+                    @endif
+                </td>
+                <td style="border: none; text-align: center; vertical-align: middle;">
+                    <div class="title">SURAT IZIN KERJA (PERMIT TO WORK)</div>
+                    <div>Nomor: <strong>{{ $permit->permit_number }}</strong> | Jenis: {{ $permit->permitType->name }} | Template: {{ $permit->template->document_number ?? '-' }}</div>
+                    <div>Status: <strong>{{ $permit->status }}</strong></div>
+                </td>
+                <td style="border: none; width: 52px;"></td>
+            </tr>
+        </table>
     </div>
 
     <table>

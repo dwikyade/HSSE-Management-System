@@ -127,6 +127,25 @@ code {
     outline-offset: 2px;
 }
 
+/* Skip link: visible only when focused with keyboard */
+.hsse-skip-link {
+    position: absolute;
+    left: var(--space-4);
+    top: -100px;
+    z-index: 2000;
+    padding: var(--space-3) var(--space-4);
+    background-color: var(--bg-surface);
+    color: var(--accent-primary);
+    border: 2px solid var(--accent-primary);
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    text-decoration: none;
+    transition: top 0.15s ease;
+}
+.hsse-skip-link:focus {
+    top: var(--space-4);
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         transition-duration: 0.01ms !important;
@@ -137,11 +156,36 @@ code {
 /* App Shell: Sidebar & Topbar */
 .hsse-sidebar {
     width: var(--sidebar-width);
-    min-height: 100vh;
+    height: 100vh;
+    height: 100dvh;
+    position: sticky;
+    top: 0;
+    overflow: hidden;
     background-color: var(--bg-sidebar);
     color: var(--text-inverse);
     flex-shrink: 0;
     border-right: 1px solid #1E293B;
+}
+
+.hsse-sidebar-nav {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+
+.hsse-sidebar-nav::-webkit-scrollbar {
+    width: 6px;
+}
+
+.hsse-sidebar-nav::-webkit-scrollbar-thumb {
+    background-color: rgba(148, 163, 184, 0.35);
+    border-radius: 3px;
+}
+
+.hsse-main-shell {
+    min-width: 0;
 }
 
 .hsse-sidebar-brand {
@@ -246,7 +290,7 @@ code {
 .hsse-mobile-nav-item i { font-size: 1.25rem; }
 .hsse-mobile-nav-item.active { color: var(--accent-primary); font-weight: 600; }
 .hsse-mobile-nav-report {
-    background-color: var(--safety-warning-solid);
+    background-color: var(--safety-warning);
     color: #FFFFFF !important;
     font-weight: 600;
 }
@@ -513,6 +557,16 @@ code {
         text-transform: uppercase;
         text-align: left;
         flex-shrink: 0;
+    }
+    /* Empty-state / full-width cells must not inherit the label/justify layout */
+    .hsse-table-stack tbody td.p-0,
+    .hsse-table-stack tbody td[colspan] {
+        display: block;
+        text-align: center;
+    }
+    .hsse-table-stack tbody td.p-0::before,
+    .hsse-table-stack tbody td[colspan]::before {
+        content: none;
     }
 }
 

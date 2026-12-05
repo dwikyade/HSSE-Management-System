@@ -2,6 +2,11 @@
  * HSSE Management System — Lightweight UI Interactions
  */
 document.addEventListener('DOMContentLoaded', () => {
+    // 0. Expose the current page to assistive technology on every nav variant
+    document.querySelectorAll('.hsse-sidebar .nav-link.active, .hsse-mobile-nav-item.active').forEach((link) => {
+        link.setAttribute('aria-current', 'page');
+    });
+
     // 1. Clickable table rows (skip if clicking interactive children)
     document.querySelectorAll('tr[data-href]').forEach((row) => {
         row.addEventListener('click', (e) => {

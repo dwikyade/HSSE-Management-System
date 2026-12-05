@@ -42,7 +42,7 @@
             <table class="table hsse-table hsse-table-stack mb-0">
                 <thead><tr><th>Kode</th><th>Nama</th><th>Syarat Dokumen &amp; Permit Khusus</th></tr></thead>
                 <tbody>
-                    @foreach($workTypes as $wt)
+                    @forelse($workTypes as $wt)
                     <tr>
                         <td data-label="Kode" class="font-mono fw-semibold">{{ $wt->code }}</td>
                         <td data-label="Nama">{{ $wt->name }}</td>
@@ -56,7 +56,9 @@
                             @if($wt->requires_painting)<span class="hsse-badge hsse-badge-neutral me-1">Painting</span>@endif
                         </td>
                     </tr>
-                    @endforeach
+                    @empty
+                    <tr><td colspan="3" class="p-0"><x-empty-state icon="bi-tags" title="Belum ada jenis pekerjaan" description="Tentukan jenis pekerjaan beserta syarat JSA, HIRA, dan permit khususnya." /></td></tr>
+                    @endforelse
                 </tbody>
             </table>
             @if($workTypes->hasPages())<div class="hsse-card-body border-top">{{ $workTypes->links() }}</div>@endif

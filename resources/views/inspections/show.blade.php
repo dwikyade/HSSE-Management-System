@@ -33,14 +33,16 @@
     <table class="table hsse-table hsse-table-stack mb-0">
         <thead><tr><th>Kode</th><th>Item Pemeriksaan</th><th>Hasil</th><th>Catatan</th></tr></thead>
         <tbody>
-            @foreach($inspection->results as $res)
+            @forelse($inspection->results as $res)
             <tr>
                 <td data-label="Kode" class="font-mono">{{ $res->templateItem->item_code ?? '-' }}</td>
                 <td data-label="Item">{{ $res->templateItem->item_description ?? '-' }}</td>
                 <td data-label="Hasil"><x-status-badge :status="in_array($res->result, ['Sesuai','Y','Yes']) ? 'Layak' : ($res->result === 'Tidak Berlaku' ? 'Draft' : 'Tidak Layak')" /> <span class="ms-1 small">({{ $res->result }})</span></td>
                 <td data-label="Catatan">{{ $res->notes ?? '-' }}</td>
             </tr>
-            @endforeach
+            @empty
+            <tr><td colspan="4" class="p-0"><x-empty-state icon="bi-clipboard2-check" title="Belum ada hasil pemeriksaan" description="Butir checklist yang diperiksa akan tampil di sini." /></td></tr>
+            @endforelse
         </tbody>
     </table>
 </div>

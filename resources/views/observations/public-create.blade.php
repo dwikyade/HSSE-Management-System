@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lapor Safety Observation - HSSE</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -15,9 +17,7 @@
 <div class="container" style="max-width: 640px;">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <div class="d-flex align-items-center gap-2">
-            <span class="d-inline-flex align-items-center justify-content-center rounded-2 bg-warning text-dark" style="width: 36px; height: 36px;">
-                <i class="bi bi-shield-exclamation fs-5" aria-hidden="true"></i>
-            </span>
+            <img src="{{ asset('images/hsse-logo.png') }}" alt="Logo HSSE" class="rounded-2 bg-white border p-1" style="width: 42px; height: 42px; object-fit: contain;">
             <div>
                 <h1 class="h5 fw-bold mb-0">Lapor Safety Observation</h1>
                 <div class="small text-muted">Pelaporan cepat tanpa login (&lt; 1 menit)</div>

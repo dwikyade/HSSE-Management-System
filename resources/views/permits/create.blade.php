@@ -47,22 +47,24 @@
             </div>
             <div class="col-md-3">
                 <label class="form-label">Perusahaan / Vendor <span class="text-danger">*</span></label>
-                <select name="company_id" class="form-select" required>
+                <select name="company_id" class="form-select @error('company_id') is-invalid @enderror" required>
                     @foreach($companies as $c)<option value="{{ $c->id }}" @selected(old('company_id') == $c->id)>{{ $c->name }}</option>@endforeach
                 </select>
+                @error('company_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-3">
                 <label class="form-label">Tautan Permit Induk (Opsional)</label>
                 <select name="parent_permit_id" class="form-select">
                     <option value="">-- Tidak Ada --</option>
-                    @foreach($generalPermits as $gp)<option value="{{ $gp->id }}">{{ $gp->permit_number }} - {{ Str::limit($gp->work_title, 25) }}</option>@endforeach
+                    @foreach($generalPermits as $gp)<option value="{{ $gp->id }}" @selected(old('parent_permit_id') == $gp->id)>{{ $gp->permit_number }} - {{ Str::limit($gp->work_title, 25) }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-3">
                 <label class="form-label">Area Kerja <span class="text-danger">*</span></label>
-                <select name="area_id" class="form-select" required>
+                <select name="area_id" class="form-select @error('area_id') is-invalid @enderror" required>
                     @foreach($areas as $a)<option value="{{ $a->id }}" @selected(old('area_id') == $a->id)>{{ $a->name }}</option>@endforeach
                 </select>
+                @error('area_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-3"><label class="form-label">Lokasi Detail</label><input type="text" name="exact_location" value="{{ old('exact_location') }}" class="form-control" placeholder="Misal: Tangki T-01"></div>
             <div class="col-md-3"><label class="form-label">PIC Vendor <span class="text-danger">*</span></label><input type="text" name="vendor_pic_name" value="{{ old('vendor_pic_name', auth()->user()->name) }}" class="form-control" required></div>
@@ -71,7 +73,7 @@
                 <label class="form-label">Job Owner</label>
                 <select name="job_owner_id" class="form-select">
                     <option value="">-- Pilih Job Owner --</option>
-                    @foreach($jobOwners as $jo)<option value="{{ $jo->id }}">{{ $jo->name }}</option>@endforeach
+                    @foreach($jobOwners as $jo)<option value="{{ $jo->id }}" @selected(old('job_owner_id') == $jo->id)>{{ $jo->name }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-3"><label class="form-label">Departemen Pengguna</label><input type="text" name="user_department" value="{{ old('user_department') }}" class="form-control"></div>
@@ -79,7 +81,7 @@
                 <label class="form-label">Jenis Pekerjaan</label>
                 <select name="work_type_id" class="form-select">
                     <option value="">-- Pilih --</option>
-                    @foreach($workTypes as $wt)<option value="{{ $wt->id }}">{{ $wt->name }}</option>@endforeach
+                    @foreach($workTypes as $wt)<option value="{{ $wt->id }}" @selected(old('work_type_id') == $wt->id)>{{ $wt->name }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-3"><label class="form-label">No. Proyek</label><input type="text" name="project_reference" value="{{ old('project_reference') }}" class="form-control"></div>
@@ -116,22 +118,24 @@
             </div>
             <div class="col-md-6">
                 <label class="form-label">Daftar Tenaga Kerja (Tahan Ctrl untuk pilih beberapa)</label>
-                <select name="worker_ids[]" class="form-select" multiple size="4" style="min-height: 120px;">
-                    @foreach($workers as $w)<option value="{{ $w->id }}">{{ $w->name }} ({{ $w->company->name ?? '-' }})</option>@endforeach
+                <select name="worker_ids[]" class="form-select" multiple size="4" style="min-height: 120px;" aria-describedby="workerHelp">
+                    @foreach($workers as $w)<option value="{{ $w->id }}" @selected(in_array($w->id, old('worker_ids', [])))>{{ $w->name }} ({{ $w->company->name ?? '-' }})</option>@endforeach
                 </select>
+                <div class="form-text" id="workerHelp">Tahan Ctrl (Windows) atau Command (Mac) untuk memilih beberapa pekerja.</div>
             </div>
             <div class="col-md-6">
                 <label class="form-label">Peralatan yang Digunakan</label>
-                <select name="equipment_ids[]" class="form-select" multiple size="4" style="min-height: 120px;">
-                    @foreach($equipmentList as $eq)<option value="{{ $eq->id }}">{{ $eq->code }} - {{ $eq->name }}</option>@endforeach
+                <select name="equipment_ids[]" class="form-select" multiple size="4" style="min-height: 120px;" aria-describedby="equipmentHelp">
+                    @foreach($equipmentList as $eq)<option value="{{ $eq->id }}" @selected(in_array($eq->id, old('equipment_ids', [])))>{{ $eq->code }} - {{ $eq->name }}</option>@endforeach
                 </select>
+                <div class="form-text" id="equipmentHelp">Tahan Ctrl (Windows) atau Command (Mac) untuk memilih beberapa peralatan.</div>
             </div>
             <div class="col-md-6">
                 <label class="form-label">APD &amp; Fasilitas Keselamatan</label>
                 <div class="d-flex flex-wrap gap-3">
                     @foreach(['Helm Safety', 'Safety Shoes', 'Kacamata Safety', 'Masker/Respirator', 'Sarung Tangan', 'Face Shield', 'Earplug/Earmuff', 'Full Body Harness', 'APAR', 'Rambu Keselamatan'] as $ppe)
                     <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="ppe_facilities[]" value="{{ $ppe }}" id="ppe_{{ Str::slug($ppe) }}">
+                        <input class="form-check-input" type="checkbox" name="ppe_facilities[]" value="{{ $ppe }}" id="ppe_{{ Str::slug($ppe) }}" @checked(in_array($ppe, old('ppe_facilities', [])))>
                         <label class="form-check-label" for="ppe_{{ Str::slug($ppe) }}">{{ $ppe }}</label>
                     </div>
                     @endforeach
@@ -154,7 +158,8 @@
                     @foreach($section->fields as $field)
                         <div class="col-md-4">
                             <label class="form-label">{{ $field->label }} @if($field->is_required)<span class="text-danger">*</span>@endif</label>
-                            <input type="{{ $field->field_type === 'date' ? 'date' : 'text' }}" name="fields[{{ $field->field_key }}]" class="form-control" @required($field->is_required)>
+                            <input type="{{ $field->field_type === 'date' ? 'date' : 'text' }}" name="fields[{{ $field->field_key }}]" value="{{ old('fields.' . $field->field_key) }}" class="form-control @error('fields.' . $field->field_key) is-invalid @enderror" @required($field->is_required)>
+                            @error('fields.' . $field->field_key)<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                     @endforeach
                 </div>
@@ -175,12 +180,12 @@
                     <td data-label="Pertanyaan">{{ $item->question_text }}</td>
                     <td data-label="Jawaban">
                         <select name="checklist[{{ $item->id }}][answer]" class="form-select">
-                            <option value="Yes">Yes (Ya)</option>
-                            <option value="No">No (Tidak)</option>
-                            @if($item->allow_na)<option value="N/A">N/A</option>@endif
+                            <option value="Yes" @selected(old('checklist.' . $item->id . '.answer', 'Yes') === 'Yes')>Yes (Ya)</option>
+                            <option value="No" @selected(old('checklist.' . $item->id . '.answer') === 'No')>No (Tidak)</option>
+                            @if($item->allow_na)<option value="N/A" @selected(old('checklist.' . $item->id . '.answer') === 'N/A')>N/A</option>@endif
                         </select>
                     </td>
-                    <td data-label="Keterangan"><input type="text" name="checklist[{{ $item->id }}][notes]" class="form-control" placeholder="Catatan opsional"></td>
+                    <td data-label="Keterangan"><input type="text" name="checklist[{{ $item->id }}][notes]" value="{{ old('checklist.' . $item->id . '.notes') }}" class="form-control" placeholder="Catatan opsional"></td>
                 </tr>
                 @endforeach
             </tbody>

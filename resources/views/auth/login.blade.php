@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masuk - HSSE Management System</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -13,10 +15,8 @@
 </head>
 <body class="py-4 py-md-5 d-flex align-items-center min-vh-100">
 <div class="container" style="max-width: 460px;">
-    <div class="d-flex align-items-center gap-2 mb-4">
-        <span class="d-inline-flex align-items-center justify-content-center rounded-2 bg-warning text-dark" style="width: 40px; height: 40px;">
-            <i class="bi bi-shield-check fs-5" aria-hidden="true"></i>
-        </span>
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <img src="{{ asset('images/hsse-logo.png') }}" alt="Logo HSSE" class="rounded-2 bg-white border p-1" style="width: 46px; height: 46px; object-fit: contain;">
         <div>
             <h1 class="h5 fw-bold mb-0">HSSE Management System</h1>
             <div class="small text-muted">Keselamatan, Kesehatan Kerja &amp; Pengendalian Risiko</div>

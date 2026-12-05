@@ -14,7 +14,7 @@
     <table class="table hsse-table hsse-table-stack mb-0">
         <thead><tr><th>Waktu</th><th>Pengguna</th><th>Modul</th><th>Aksi</th><th>Deskripsi</th><th>IP</th></tr></thead>
         <tbody>
-            @foreach($logs as $log)
+            @forelse($logs as $log)
             <tr>
                 <td data-label="Waktu" class="tabular-nums">{{ $log->created_at?->format('d/m/Y H:i:s') }}</td>
                 <td data-label="Pengguna">{{ $log->user->name ?? 'Sistem / Publik' }}</td>
@@ -23,7 +23,9 @@
                 <td data-label="Deskripsi">{{ $log->description }}</td>
                 <td data-label="IP" class="font-mono text-muted">{{ $log->ip_address }}</td>
             </tr>
-            @endforeach
+            @empty
+            <tr><td colspan="6" class="p-0"><x-empty-state icon="bi-clock-history" title="Belum ada aktivitas tercatat" description="Riwayat tindakan pengguna akan muncul di sini untuk kebutuhan audit." /></td></tr>
+            @endforelse
         </tbody>
     </table>
     @if($logs->hasPages())<div class="hsse-card-body border-top">{{ $logs->links() }}</div>@endif

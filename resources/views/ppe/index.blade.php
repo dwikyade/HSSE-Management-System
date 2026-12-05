@@ -13,7 +13,7 @@
             <table class="table hsse-table hsse-table-stack mb-0">
                 <thead><tr><th>Kode</th><th>Nama APD</th><th>Kategori</th><th>Stok</th><th>Min</th><th>Aksi</th></tr></thead>
                 <tbody>
-                    @foreach($items as $item)
+                    @forelse($items as $item)
                     <tr>
                         <td data-label="Kode" class="font-mono fw-semibold">{{ $item->code }}</td>
                         <td data-label="Nama">{{ $item->name }} @if($item->size) ({{ $item->size }}) @endif</td>
@@ -66,7 +66,9 @@
                             @endcan
                         </td>
                     </tr>
-                    @endforeach
+                    @empty
+                    <tr><td colspan="6" class="p-0"><x-empty-state icon="bi-shield-plus" title="Belum ada master APD" description="Tambahkan jenis APD dan stok awal untuk mulai mencatat persediaan." /></td></tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
@@ -99,7 +101,7 @@
                         </td>
                     </tr>
                     @empty
-                    <tr><td colspan="5" class="text-center text-muted py-3">Belum ada permintaan APD.</td></tr>
+                    <tr><td colspan="5" class="p-0"><x-empty-state icon="bi-cart-plus" title="Belum ada permintaan APD" description="Permintaan APD dari pekerja akan tampil di sini untuk diproses." /></td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -120,7 +122,7 @@
                         <td data-label="Catatan" class="text-muted">{{ $tx->notes }}</td>
                     </tr>
                     @empty
-                    <tr><td colspan="6" class="text-center text-muted py-3">Belum ada transaksi stok.</td></tr>
+                    <tr><td colspan="6" class="p-0"><x-empty-state icon="bi-arrow-left-right" title="Belum ada mutasi stok" description="Pencatatan stok masuk, distribusi, dan penyesuaian akan muncul di sini." /></td></tr>
                     @endforelse
                 </tbody>
             </table>

@@ -36,7 +36,7 @@
             <table class="table hsse-table hsse-table-stack mb-0">
                 <thead><tr><th>Nama &amp; Email</th><th>Perusahaan</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
                 <tbody>
-                    @foreach($users as $u)
+                    @forelse($users as $u)
                     <tr>
                         <td data-label="Pengguna"><div class="fw-semibold">{{ $u->name }}</div><div class="small text-muted">{{ $u->email }}</div></td>
                         <td data-label="Perusahaan">{{ $u->company->name ?? 'Internal' }}</td>
@@ -68,7 +68,9 @@
                             </div>
                         </td>
                     </tr>
-                    @endforeach
+                    @empty
+                    <tr><td colspan="5" class="p-0"><x-empty-state icon="bi-person-gear" title="Belum ada pengguna" description="Buat akun pengguna dan tetapkan role aksesnya." /></td></tr>
+                    @endforelse
                 </tbody>
             </table>
             @if($users->hasPages())<div class="hsse-card-body border-top">{{ $users->links() }}</div>@endif

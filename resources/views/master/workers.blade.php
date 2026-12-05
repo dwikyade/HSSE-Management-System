@@ -34,7 +34,7 @@
             <table class="table hsse-table hsse-table-stack mb-0">
                 <thead><tr><th>Nama</th><th>Perusahaan</th><th>Jabatan</th><th>Sertifikasi / SIO</th><th>Aksi</th></tr></thead>
                 <tbody>
-                    @foreach($workers as $w)
+                    @forelse($workers as $w)
                     <tr>
                         <td data-label="Nama"><div class="fw-semibold">{{ $w->name }}</div><div class="small text-muted font-mono">{{ $w->employee_id }}</div></td>
                         <td data-label="Perusahaan">{{ $w->company->name ?? '-' }}</td>
@@ -68,7 +68,9 @@
                             @endcan
                         </td>
                     </tr>
-                    @endforeach
+                    @empty
+                    <tr><td colspan="5" class="p-0"><x-empty-state icon="bi-person-badge" title="Belum ada pekerja terdaftar" description="Daftarkan pekerja dan sertifikasi/SIO agar dapat dipilih pada izin kerja." /></td></tr>
+                    @endforelse
                 </tbody>
             </table>
             @if($workers->hasPages())<div class="hsse-card-body border-top">{{ $workers->links() }}</div>@endif
